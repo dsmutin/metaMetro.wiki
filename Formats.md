@@ -5,7 +5,7 @@ Three formats, one identity chain. Schema version for all of them is `1.0`; a fi
 | Format | Role | Human-readable | ML-ready | Mutable |
 | --- | --- | --- | --- | --- |
 | CFA | Canonical exchange | Yes | No | Yes |
-| CDBG | Compact colored de Bruijn graph | Partly | Indirectly | Limited |
+| CDBG | ToCUMG: totally coloured universal metagenomic graph | Partly | Indirectly | Limited |
 | CGT | Computation and ML layout | No | Yes | Yes |
 
 Optional columns and optional metadata keys may be added at any time. Changing the meaning of an identifier, a sequence, an edge, a colour, feature order, a dtype, topology, or a required field is breaking and needs `schema_version: "2.0"` with a migration.
@@ -58,7 +58,7 @@ Rules the validator enforces:
 
 ## CDBG
 
-CDBG stores compacted topology, unitig sequences, sample colours, and the mapping back to CFA. It is not an annotation database, and unitig ids are not stable biological identifiers.
+CDBG is the stored form of a ToCUMG (totally coloured universal metagenomic graph). It stores compacted topology, unitig sequences, sample colours, and the mapping back to CFA. Compaction keeps `graph_type` (`de_bruijn`, `repeat`, `lca`, or any other declared type) and stores `k` only when the source graph declared it. It is not an annotation database, and unitig ids are not stable biological identifiers.
 
 ```text
 cdbg/
@@ -81,7 +81,7 @@ cfa_node_id    unitig_id    ordinal    length    color_set
 
 ### Compaction rule
 
-For `graph_type: de_bruijn`, repeatedly merge the lexicographically first edge `u → v` where `u` has out-degree 1, `v` has in-degree 1, `u` is not `v`, and the orientation is `++` or omitted. The merged sequence is `seq(u) + seq(v)[k-1:]`. The `(k-1)` overlap must match; a mismatch raises `ContractError` and the edge is kept rather than dropped. Non-forward orientations are never fused. A graph that is not a de Bruijn graph gets identity unitigs, one per CFA node.
+Repeatedly merge the lexicographically first edge `u → v` where `u` has out-degree 1, `v` has in-degree 1, `u` is not `v`, and the orientation is `++` or omitted. The merged sequence is `seq(u) + seq(v)[overlap:]`. For `de_bruijn` the overlap is `k - 1`. For any other type it is the edge `overlap` column, or metadata `overlap` when the edge does not carry one. A mismatch raises `ContractError` and the edge is kept rather than dropped. Non-forward orientations are never fused. A graph with no overlap contract keeps identity unitigs, one per CFA node, and keeps its `graph_type`. `gfa_to_cfa` loads a Flye repeat graph from GFA `S` and `L` lines as `graph_type: repeat` and does not invent `k`.
 
 A unitig's colour is the union of its members' colours. Per-node colours stay on the mapping, so annotation transfer never depends on that union. Every original edge ends up either as an internal edge of one unitig or as a link.
 

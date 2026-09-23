@@ -2,7 +2,7 @@
 
 Metagenomic assembly totally coloured graph representations
 
-MetaMetro carries one identity chain through three graph representations: **CFA** is the canonical exchange format, **CDBG** is the compacted colored de Bruijn graph, and **CGT** is the CSR tensor that graph learning reads. Seven contracts describe the steps between them. A contract fixes what must survive a step; the code under it can be swapped without renegotiating the contract.
+MetaMetro carries one identity chain through three graph representations: **CFA** is the canonical exchange format, **CDBG** is a ToCUMG (totally coloured universal metagenomic graph), and **CGT** is the CSR tensor that graph learning reads. Seven contracts describe the steps between them. A contract fixes what must survive a step; the code under it can be swapped without renegotiating the contract.
 
 ```bash
 conda env create -f environment.yml

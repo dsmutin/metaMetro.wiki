@@ -63,7 +63,7 @@ Breaking: changing colour-set semantics, or a colouring pass that edits topology
 
 ## 5. CFA → CDBG
 
-Input is CFA sequences, topology, and colours when they exist; an uncoloured CFA may give an uncoloured CDBG. Output is unitigs, links, colours, and the `cfa_node_id → unitig_id` mapping with path order. The rule and the chain case (6 nodes, 7 edges, 3 unitigs, 4 links) are in [Formats](Formats).
+Input is CFA sequences, topology, and colours when they exist; an uncoloured CFA may give an uncoloured CDBG. `graph_type` may be `de_bruijn`, `repeat`, `lca`, or any other declared type. Output is a ToCUMG stored as CDBG: unitigs, links, colours, and the `cfa_node_id → unitig_id` mapping with path order. Compaction does not change `graph_type` and does not add `k` unless the CFA already had it. The rule and the chain case (6 nodes, 7 edges, 3 unitigs, 4 links) are in [Formats](Formats).
 
 Preserved: nucleotide content under the overlap rule, connectivity as either an internal edge or a link, colours (per node on the mapping, union on the unitig), and provenance through CFA ids. Changed: node count, unitig ids, and how topology is encoded.
 
