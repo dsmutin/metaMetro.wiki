@@ -1,0 +1,53 @@
+# Installation
+
+Conda is the only supported install path. There is no pip-first path, and the package is used from `src` through `PYTHONPATH`, which `environment.yml` sets.
+
+## Required environment
+
+```bash
+conda env create -f environment.yml
+conda activate metametro
+pytest -m mandatory
+```
+
+Every dependency is pinned to the version the solver returned, and the channel list is `conda-forge` plus `nodefaults`, so no Anaconda Terms-of-Service acceptance is needed:
+
+| Package | Version |
+| --- | --- |
+| python | 3.12.14 |
+| numpy | 2.5.3 |
+| pyyaml | 6.0.3 |
+| pytest | 9.1.1 |
+| pytest-cov | 7.1.0 |
+| setuptools | 84.0.0 |
+
+Use `conda env create`. On the machine where this was built, `mamba env create` failed twice on repodata and SSL while `conda env create` solved the same file without trouble.
+
+## Optional environment for PyTorch Geometric
+
+Contract 7 has two backends. The NumPy model is always available. The PyG backend needs torch, which is too heavy for the required test environment, so it lives in a second file:
+
+```bash
+conda env create -f environment-pyg.yml
+conda activate metametro-pyg
+pytest -m optional
+```
+
+That environment adds `pytorch-cpu` 2.13.0 (`cpu_mkl`, Python 3.12 build) and `pytorch_geometric` 2.8.0.post1, both from conda-forge. It cannot reuse the `setuptools` pin from the required file: conda-forge `pytorch` requires `setuptools <82`, so `environment-pyg.yml` asks for `setuptools<82` and resolves to 81.0.0.
+
+Inside `metametro-pyg` the whole suite runs, 50 tests including the PyG adapter. Inside `metametro` the PyG test is skipped and the count is 49 passed, 1 skipped.
+
+## Conda package
+
+`recipe/meta.yaml` builds a `noarch: python` package. Its version is read from `VERSION`, and its runtime dependencies are python, numpy, and pyyaml, because importing `metametro` imports NumPy and PyYAML. Torch and PyG are imported inside functions and are not runtime dependencies of the package.
+
+## External tools
+
+These are not installed by either environment. The T-phage baseline calls them by path:
+
+| Tool | Used for |
+| --- | --- |
+| Samovar `generate` (drives InSilicoSeq) | Contract 1 read simulation |
+| MEGAHIT and `megahit_toolkit` | Contract 2 assembly and the intermediate graph |
+
+See [T-phage baseline](T-phage-baseline) for the exact invocation.

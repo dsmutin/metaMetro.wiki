@@ -1,0 +1,22 @@
+**MetaMetro**
+
+- [Home](Home)
+- [Installation](Installation)
+
+**Representations**
+
+- [Formats](Formats)
+- [Contracts](Contracts)
+- [Colouring](Colouring)
+
+**Runs**
+
+- [T-phage baseline](T-phage-baseline)
+- [Transit graph](Transit-graph)
+- [Testing](Testing)
+
+**Code**
+
+- [dsmutin/MetaMetro](https://github.com/dsmutin/MetaMetro)
+- [docs/](https://github.com/dsmutin/MetaMetro/tree/main/docs)
+- [examples/](https://github.com/dsmutin/MetaMetro/tree/main/examples)

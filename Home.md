@@ -1,3 +1,59 @@
 # MetaMetro
 
-Metagenome assembly coloured graph representations
+Metagenomic assembly totally coloured graph representations
+
+MetaMetro carries one identity chain through three graph representations: **CFA** is the canonical exchange format, **CDBG** is the compacted colored de Bruijn graph, and **CGT** is the CSR tensor that graph learning reads. Seven contracts describe the steps between them. A contract fixes what must survive a step; the code under it can be swapped without renegotiating the contract.
+
+```bash
+conda env create -f environment.yml
+conda activate metametro
+pytest -m mandatory
+```
+
+```python
+from metametro import mock_cgt, run_ds
+
+print(run_ds(mock_cgt(), seed=0)["metadata"])
+```
+
+Identity that every stage must preserve:
+
+```text
+genome → read → CFA node → CDBG unitig → CGT dense id → analysis result
+```
+
+### Setup and formats
+
+| Page | What is there |
+| --- | --- |
+| [Installation](Installation) | The two conda environments, pinned versions, why the optional one exists, how tests are run. |
+| [Formats](Formats) | CFA, CDBG, and CGT on disk: files, required metadata, feature types, CSR arrays, compaction rule, shared fixtures. |
+| [Contracts](Contracts) | The seven contracts, their inputs and outputs, and what counts as a breaking change. |
+| [Colouring](Colouring) | Contract 4 in detail: read depth on vertices, junction density on edges, the four set operations, colour namespaces. |
+
+### Running the pipeline
+
+| Page | What is there |
+| --- | --- |
+| [T-phage baseline](T-phage-baseline) | Five phage genomes → Samovar ISS reads → MEGAHIT intermediate graph → colouring → CDBG → CGT → two GCN backends, with the counts that run produced. |
+| [Transit graph](Transit-graph) | A CFA built from a GTFS transit feed. Shows that the format is a graph contract, not a DNA-only container. |
+| [Testing](Testing) | Mandatory versus optional pytest, what each fixture checks, the two GitHub Actions workflows. |
+
+### Typical path
+
+1. [Installation](Installation) → `conda env create -f environment.yml`
+2. `pytest -m mandatory` — 49 tests, no downloads, no external assembler
+3. [Formats](Formats) and [Contracts](Contracts) — read these before adding a stage
+4. [T-phage baseline](T-phage-baseline) — the full external run, including the MEGAHIT intermediate graph
+5. [Colouring](Colouring) — when sample colours or annotation transfer matter
+
+### Source of truth
+
+Schema version for CFA, CDBG, and CGT files is `1.0`. Drafts that used `0.1` are rejected by the validators. The package version lives in [VERSION](https://github.com/dsmutin/MetaMetro/blob/main/VERSION) and nothing else duplicates it.
+
+These pages summarise the documents in the repository. When the two disagree, the repository wins:
+[docs/formats.md](https://github.com/dsmutin/MetaMetro/blob/main/docs/formats.md),
+[docs/contracts.md](https://github.com/dsmutin/MetaMetro/blob/main/docs/contracts.md),
+[docs/implementation.md](https://github.com/dsmutin/MetaMetro/blob/main/docs/implementation.md).
+
+Cite the tools you actually ran. Entries for MEGAHIT, InSilicoSeq, and PyTorch Geometric are in [cite/tools.bib](https://github.com/dsmutin/MetaMetro/blob/main/cite/tools.bib).
