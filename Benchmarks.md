@@ -1,42 +1,82 @@
 # Benchmarks
 
-`metametro benchbuild` builds a benchmark and writes three graphs: CFA, CDBG, and CGT. The default directory is `data/bench/{name}/{assembler}/{properties}/` and is not committed.
+`metametro benchbuild` is the only place a benchmark graph is generated. The registry has 23 benchmarks. The default directory is `data/bench/{name}/{assembler}/{properties}/` and is not committed.
 
-Every colouring registered in MetaMetro that can run on that build is applied, including a colouring added after the benchmark was introduced. Evaluation targets stay in `ground_truth/`. A graph that carries `truth_taxon_id`, `expected_action`, or a `truth` colour namespace is rejected.
+```bash
+metametro benchbuild --list
+metametro benchbuild --list-colourings
+metametro benchbuild --all
+metametro benchbuild bubble_strain_2 --colouring as_built
+```
 
-Strong100 and the other prebuilt ONT and Illumina bundles are not built here.
+`--all` builds every in-process graph and writes a contract for every community and external benchmark. It does not download genomes or call R. `--all --execute` also downloads and assembles those. `spb_ground_transit` still needs `--gtfs`. A directory that already has `manifest.yaml` and `identity.sha256` is left unchanged.
+
+A build writes `cfa/`, `cdbg/`, and `cgt/`, plus `ground_truth/` for evaluation labels. Those labels are not a model input. A column or colour namespace that carries `truth_taxon_id`, `expected_action`, `genome_abundance`, or a `truth` namespace is rejected.
+
+`metametro benchbuild NAME` for a community or external benchmark downloads and assembles when the required programs are on `PATH`. `--contract-only` writes the pin and the lognormal abundance table and does not invent a graph.
+
+Strong100, the samovar10 bundles, and the prebuilt ONT and Illumina CSR dumps are not in this registry.
+
+## Colourings
+
+A build applies every automatic colouring that can run. `--colouring` replaces that set. Details are on [Colouring](Colouring).
+
+| Colouring | Namespace | Auto | When it runs |
+| --- | --- | --- | --- |
+| `as_built` | colours already on the CFA | yes | Always |
+| `read_depth` | `sample` | yes | Reads and an integer `k` |
+| `composition_kmeans` | `composition` | yes | At least two sequenced nodes. Not a genome label |
+| `kraken2` | `kraken2` | yes | Kraken2 output, or `kraken2` plus a database |
+| `kaiju` | `kaiju` | yes | Kaiju output, or `kaiju` plus an FM-index |
+| `decaying` | `decaying` | yes | The graph already has colours and edges |
+| `read_accession` | `accession` | no | Named with `--colouring`. Simulated accessions leak truth, so this is not automatic |
+
+A half community still simulates the half metagenome. Its Kraken2 and Kaiju library is the parent pin's full `db` set, not the half set. `filter_colours` selects namespaces after the build. It does not recolour.
+
+The tables below list the colours the generator writes. `as_built` keeps them. The other automatic colourings are added only when their inputs exist.
 
 ## In-process
 
-| Name | Contents |
-| --- | --- |
-| `bubble_strain_2` | Two taxa, one bubble |
-| `bubble_error_1` | One taxon, one error bubble |
-| `bubble_nested_2` | Outer and inner bubbles |
-| `bubble_shared_2` | Shared node, no bubble |
-| `bubble_strain_3_n50` | Three strains, 50 bubbles, seed 42 |
-| `bubble_reads_2` | Two strains, k=5, read length 12 |
-| `mock_bubble`, `mock_chain`, `synthetic_reads_2` | Existing MetaMetro fixtures and the two-genome read simulation |
+These nine graphs are written without a download.
+
+| Name | Data | Colourings | Description |
+| --- | --- | --- | --- |
+| `bubble_strain_2` | Hand-built 4-node CFA. Was `strain_bubble`, `bubbleblower_toy` | `taxon` (`taxon_1`, `taxon_2`); `as_built` | BubbleBlower toy. Two taxa, one bubble. Truth: retain |
+| `bubble_error_1` | Hand-built CFA. Was `error_bubble` | `taxon` (`taxon_2`); `as_built` | One taxon, one error bubble. Truth: pop |
+| `bubble_nested_2` | Hand-built CFA. Was `nested_bubbles` | `taxon`; `as_built` | Two taxa, one outer bubble and one inner bubble |
+| `bubble_shared_2` | Hand-built CFA. Was `shared_duplicate_node` | `taxon`; `as_built` | Two taxa share one node. No bubble |
+| `bubble_strain_3_n50` | Seed 42. Was `bubble_benchmark` | `taxon` (`strain_A`, `strain_B`, `strain_C`); `as_built` | Three strains, 50 disjoint bubbles (25 strain, 25 error) |
+| `bubble_reads_2` | 40 reads, length 12, k=5, seed 1. Was `bubbleblower_reads` | `sample` (`sample_A`, `sample_B`) via `read_depth`; `as_built` | Two strains and a de Bruijn graph |
+| `mock_bubble` | Four-node fixture, k=3 | `sample` (`sample_1`, `sample_2`); genome ids are labels, not colours; `as_built` | Shared MetaMetro bubble fixture |
+| `mock_chain` | Six nodes that compact to three unitigs, k=3 | `sample`; genome labels; `as_built` | Compaction fixture |
+| `synthetic_reads_2` | Two short genomes, in-process reads, k=8, seed 1 | `sample` via `read_depth`; `as_built` | De Bruijn graph scored for assembly and profiling |
+
+`composition_kmeans` also runs on these graphs, because each has at least two sequenced nodes.
 
 ## Pinned communities
 
-Accession tables and the lognormal read draw (seed 42, sigma 1.5) are the contract. `--contract-only` writes that contract and stops. A full build needs `datasets`, Samovar, and MEGAHIT on `PATH`.
+Accession tables and a lognormal read draw (seed 42, sigma 1.5) are the contract. A full build needs `datasets`, Samovar, and MEGAHIT. Without `--execute`, there is no graph and no colouring.
 
-| Name | Former name |
-| --- | --- |
-| `4domain_family_100` | high100 |
-| `4domain_family_100_half` | half100half |
-| `4domain_family_100_x10` | high100_enriched |
-| `4domain_family_100_half_x10` | half100half_enriched |
-| `3domain_genus_75` | low75 |
-| `3domain_genus_75_half` | low75half |
-| `3domain_genus_75_x10` | low75_enriched |
-| `3domain_genus_75_half_x10` | low75half_enriched |
-| `bacteria_species_20_heldout` | heldout_genera |
-| `bacteria_strain_10` | half_strains |
-| `phage_species_5` | five T-phages, 400 reads |
-| `phage_species_5_x10` | phage_x10 (4000 reads, not ten species) |
-| `roxel` | sfnetworks roxel |
-| `spb_ground_transit` | ORGP GTFS |
+| Name | Data | Colourings | Description |
+| --- | --- | --- | --- |
+| `4domain_family_100` | 100 family pairs, 4 domains, 100000 reads. Was `high100` | After assembly: `as_built` on the uncoloured FASTG. `read_depth` needs reads in the build context | Family-rank profiling and an assembly length summary |
+| `4domain_family_100_half` | 50 of those families, 100000 reads. Was `half100half` | Same. Classifier libraries use the parent `db` set | Every other family |
+| `4domain_family_100_x10` | Same 100 families, 1000000 reads. Was `high100_enriched` | Same | Ten times the read budget |
+| `4domain_family_100_half_x10` | 50 families, 1000000 reads. Was `half100half_enriched` | Same | Half set at the larger budget |
+| `3domain_genus_75` | 75 genus pairs, 3 domains, 100000 reads. Was `low75` | Same | Genus-rank profiling |
+| `3domain_genus_75_half` | 38 genera, 100000 reads. Was `low75half` | Same | Every other genus |
+| `3domain_genus_75_x10` | 75 genera, 1000000 reads. Was `low75_enriched` | Same | Ten times the read budget |
+| `3domain_genus_75_half_x10` | 38 genera, 1000000 reads. Was `low75half_enriched` | Same | Half set at the larger budget |
+| `bacteria_species_20_heldout` | 20 species pairs, 4 genera, 100000 reads. Was `heldout_genera` | Same | Species-rank held-out community |
+| `bacteria_strain_10` | 10 of those pairs, 100000 reads. Was `half_strains` | Same | Half of the held-out pairs |
 
-Scoring types are assembly, assembly binning (contig F1), and profiling (L1, Bray–Curtis, presence F1).
+## External
+
+| Name | Data | Colourings | Description |
+| --- | --- | --- | --- |
+| `phage_species_5` | RefSeq T1, T3, T4, T5, T7; 400 paired fragments; MEGAHIT k=21. Was `phage_baseline` | `sample` from the Samovar reads, then `as_built` | Five phages. Assembly and contig-binning scores |
+| `phage_species_5_x10` | The same five phages, 4000 paired fragments. Was `phage_x10`, `phage_10` | `sample`; `as_built` | Ten times the reads, not ten species |
+| `roxel` | `sfnetworks::roxel`, via `Rscript`. Sequences are a repeat tape, k=21 | One namespace per edge attribute. Coordinates stay columns. `as_built` | Street graph, not DNA |
+| `spb_ground_transit` | ORGP GTFS zip passed as `--gtfs`. Stops within 60 m that share a name are merged | `transport_type` and `route`; `as_built` | Saint Petersburg ground transit |
+
+Scoring types are assembly (a length summary such as N50), assembly binning (majority-label contig F1), and profiling (L1, Bray–Curtis, presence F1). A scorer reads `ground_truth/` and a prediction table.

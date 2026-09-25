@@ -29,7 +29,7 @@ genome → read → CFA node → CDBG unitig → CGT dense id → analysis resul
 | [Installation](Installation) | The two conda environments, pinned versions, why the optional one exists, how tests are run. |
 | [Formats](Formats) | CFA, CDBG, and CGT on disk: files, required metadata, feature types, CSR arrays, compaction rule, shared fixtures. |
 | [Contracts](Contracts) | The seven contracts, their inputs and outputs, and what counts as a breaking change. |
-| [Colouring](Colouring) | Contract 4 in detail: read depth on vertices, junction density on edges, the four set operations, colour namespaces. |
+| [Colouring](Colouring) | Contract 4: registered colourings, namespaces, `filter_colours`, ToCUMG selection. |
 
 ### Running the pipeline
 
@@ -37,13 +37,13 @@ genome → read → CFA node → CDBG unitig → CGT dense id → analysis resul
 | --- | --- |
 | [T-phage baseline](T-phage-baseline) | Five phage genomes → Samovar ISS reads → MEGAHIT intermediate graph → colouring → CDBG → CGT → two GCN backends, with the counts that run produced. |
 | [Transit graph](Transit-graph) | A CFA built from a GTFS transit feed. Shows that the format is a graph contract, not a DNA-only container. |
-| [Benchmarks](Benchmarks) | `metametro benchbuild`: in-process bubbles, pinned NCBI communities, and the rule that evaluation targets stay out of the graph. |
+| [Benchmarks](Benchmarks) | `metametro benchbuild`: 23 benchmarks, the colouring registry, and the rule that evaluation targets stay out of the graph. |
 | [Testing](Testing) | Mandatory versus optional pytest, what each fixture checks, the two GitHub Actions workflows. |
 
 ### Typical path
 
 1. [Installation](Installation) → `conda env create -f environment.yml`
-2. `pytest -m mandatory` — 120 tests, no downloads, no external assembler
+2. `pytest -m mandatory` — 152 tests, no downloads, no external assembler
 3. [Formats](Formats) and [Contracts](Contracts) — read these before adding a stage
 4. [T-phage baseline](T-phage-baseline) — the full external run, including the MEGAHIT intermediate graph
 5. [Colouring](Colouring) — when sample colours or annotation transfer matter

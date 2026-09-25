@@ -5,17 +5,18 @@ A contract fixes what a stage must accept and what it must hand on. The implemen
 | Contract | Version | Responsibility | Entry points |
 | --- | --- | --- | --- |
 | 1 genome → metagenome | 1.0 | Read simulation | `simulate_metagenome`; external `samovar generate` |
-| 2 metagenome → graph | 1.0 | Graph construction | `dbg_from_sequences`, `contigs_to_dbg`, `contig_overlap_graph`, `fastg_to_cfa` |
+| 2 metagenome → graph | 1.0 | Graph construction | `dbg_from_sequences`, `contigs_to_dbg`, `contig_overlap_graph`, `fastg_to_cfa`, `gfa_to_cfa` |
 | 3 graph → CFA | 1.0 | Canonical representation | `formats/cfa` loader, dumper, validator |
 | 4 CFA colouring | 1.0 | Sample annotation | `colour_by_reads`, `colour_cfa`, `combine_colors` |
 | 5 CFA → CDBG | 1.0 | Compaction | `cfa_to_cdbg`, `cdbg_to_cfa` |
 | 6 CDBG → CGT | 1.0 | Tensorisation | `cdbg_to_cgt` |
 | 7 analysis on CGT | 1.0 | Graph learning | `run_ds` |
 
-Annotation belongs to CFA. Compacted topology belongs to CDBG. Numeric arrays belong to CGT. Downstream analysis sees only the CGT API.
+Colouring is a CFA operation. Other measurements may be copied onto the CDBG annotation sidecar after compaction. That copy is not part of Contract 5 and does not change topology. CDBG owns compacted topology. CGT owns the dense numeric arrays used at runtime. The sidecar is not a fourth graph format and it is not a CGT matrix. Downstream analysis still sees the CGT API.
 
 ```text
 genome → read → CFA node → CDBG unitig → CGT dense id → analysis result
+CFA edge → CDBG link or internal edge id → CGT CSR slot (links only)
 ```
 
 ## 1. Genome → metagenome
@@ -42,6 +43,7 @@ Output is a directed graph whose nodes have `node_id` and a sequence and whose e
 | `contigs_to_dbg` | The same expansion applied to `final.contigs.fa`. |
 | `contig_overlap_graph` | One node per contig with the full sequence; an edge only when the `(k-1)` overlap is exact. |
 | `fastg_to_cfa` | MEGAHIT's intermediate assembly graph, read from `megahit_toolkit contig2fastg` output. |
+| `gfa_to_cfa` | A Flye-style repeat graph (`S` segments and `L` links) with `graph_type: repeat` and the CIGAR overlap. It does not invent `k`. |
 
 The T-phage baseline uses `fastg_to_cfa`. Final contigs are linear: the branches and bubbles have already been resolved away. The intermediate graph still has them. In that FASTG, each contig appears on both strands, a trailing `'` marks the reverse strand and becomes the edge orientation, and adjacent sequences overlap by the assembly `k`. The CFA therefore publishes `k + 1`, so the contract's `(k-1)` overlap is exactly that shared k-mer and compaction does not duplicate a base. Sequences that disagree with their own reverse complement, or edges that fail the overlap, stop the load.
 
@@ -67,11 +69,15 @@ Input is CFA sequences, topology, and colours when they exist; an uncoloured CFA
 
 Preserved: nucleotide content under the overlap rule, connectivity as either an internal edge or a link, colours (per node on the mapping, union on the unitig), and provenance through CFA ids. Changed: node count, unitig ids, and how topology is encoded.
 
+Compaction does not copy CFA feature columns and does not aggregate them. After compaction, `transfer_annotations` may store selected columns on the optional sidecar. `aggregate_annotations` writes a unitig-level row only for an explicit policy. A missing value raises `ContractError` and is not imputed. Optional annotation files do not change schema 1.0 or this contract version.
+
 Breaking: dropping the mapping, sequences, or colours, or changing the compaction rule without a schema bump.
 
 ## 6. CDBG → CGT
 
-Input is a CDBG plus optional feature and label arrays. Node arrays follow unitig-id order, edge arrays follow `cdbg.links` order, and the conversion then permutes edges into CSR order. A dict keyed by unitig id or link id also works. `F_v = 0` and `F_e = 0` are valid. Labels are a separate integer layer and are never concatenated into `X_node`.
+Input is a CDBG plus optional feature and label arrays. Node arrays follow unitig-id order, edge arrays follow `cdbg.links` order, and the conversion then permutes edges into CSR order. A dict keyed by unitig id or link id also works. `F_v = 0` and `F_e = 0` are valid. Labels are a separate integer layer and are never concatenated into `X_node` or `X_edge`.
+
+`node_annotation` and `edge_annotation` append unitig-level and link-level numeric sidecar columns. An internal-edge layer is not written into `X_edge`. A per-CFA-node layer is not aggregated into `X_node`. The feature registry records each `X` column. A missing registry on an older directory is valid and does not change the arrays. `csc_from_cgt` may derive incoming adjacency. That index is not stored. `resolve_sequence` reads a unitig sequence from the source CDBG.
 
 Construction is one pass over unitigs, links, and feature rows; it does not look up a graph object per assignment.
 
@@ -82,16 +88,27 @@ Breaking: changing dense-id order, CSR meaning, feature order, or dtypes. A diff
 This implementation trains a minimal graph convolution whose target is the integer genome label per node, with `0` for unclassified or shared. The NumPy model aggregates each node with itself and its outgoing neighbours, then applies a linear classifier with softmax cross-entropy; the seed fixes the initial weights. `backend="pyg"` trains a two-layer `GCNConv` network when PyTorch Geometric is installed.
 
 ```text
-result[]: dense_id, source_id, cfa_node_ids, predicted_label, probability
+result[]: dense_id, source_id, cfa_node_ids, predicted_label, probability,
+          predicted_class, confidence, model_id, model_version
 mapping
-metadata: contract, backend, seed, epochs
+metadata: contract, backend, model_id, model_version, confidence, seed, epochs
 ```
 
-`run_ds` copies arrays before training and raises if the input CGT changed. A model that produces embeddings must return a new CGT or a result table, not write into the caller's arrays.
+`predicted_class` is the same integer as `predicted_label`. `confidence` is that class probability. The current models return only a softmax distribution, so confidence is not a separate uncertainty estimate and not an accuracy. `run_ds` does not emit edge predictions. `run_ds` copies arrays before training and raises if the input CGT changed. A model that produces embeddings must return a new CGT or a result table, not write into the caller's arrays.
 
 The tested property is that the prediction count equals the node count and every prediction still carries its CFA ids. Accuracy on a four-node bubble is not a performance claim.
 
 Breaking: results that cannot be joined back to `dense_id` or a CFA id. A different model is not breaking.
+
+## Colour filter
+
+`filter_colours` is not a stage between formats. It applies to a CFA, a CDBG (ToCUMG), or a CGT and returns a new graph of that same kind. Sequences, topology, features, and labels stay. Colour ids that are not selected are removed. On a CDBG the unitig colour is rebuilt as the union of the remaining member colours, including internal-edge colours. On a CGT the `uint8` mask columns and the optional float32 colour weights for the dropped ids are removed together. Surviving columns follow increasing `color_id`. A CGT has no colour namespace, so it is filtered by `color_ids` only. The input object is not modified. Contract version `filter_colours` is 1.0.
+
+Breaking: a filter that changes topology, feature columns, or which CSR slot a colour column belongs to. Selecting fewer colour ids is the operation itself, not a schema change. Schema versions stay 1.0.
+
+## Edit proposals
+
+An edit proposal is not one of the seven contracts and not a graph format. `apply_edit_proposal` returns a new CDBG when the proposal is valid. The input is not modified. New unitig ids record their parent unitig ids and are not biological names. Schema 1.0 stays 1.0 because `edit_provenance` is optional metadata.
 
 ## Breaking-change rule
 

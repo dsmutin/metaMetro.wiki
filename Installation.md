@@ -20,6 +20,7 @@ Every dependency is pinned to the version the solver returned, and the channel l
 | pytest | 9.1.1 |
 | pytest-cov | 7.1.0 |
 | setuptools | 84.0.0 |
+| matplotlib-base | 3.10.9 |
 
 Use `conda env create`. On the machine where this was built, `mamba env create` failed twice on repodata and SSL while `conda env create` solved the same file without trouble.
 
@@ -35,7 +36,7 @@ pytest -m optional
 
 That environment adds `pytorch-cpu` 2.13.0 (`cpu_mkl`, Python 3.12 build) and `pytorch_geometric` 2.8.0.post1, both from conda-forge. It cannot reuse the `setuptools` pin from the required file: conda-forge `pytorch` requires `setuptools <82`, so `environment-pyg.yml` asks for `setuptools<82` and resolves to 81.0.0.
 
-Inside `metametro-pyg` the whole suite runs, 50 tests including the PyG adapter. Inside `metametro` the PyG test is skipped and the count is 49 passed, 1 skipped.
+The suite collects 152 mandatory tests and 1 optional test. Inside `metametro` the optional PyG test is skipped. Inside `metametro-pyg` that test is collected as well.
 
 ## Conda package
 

@@ -58,7 +58,7 @@ Rules the validator enforces:
 
 ## CDBG
 
-CDBG is the stored form of a ToCUMG (totally coloured universal metagenomic graph). It stores compacted topology, unitig sequences, sample colours, and the mapping back to CFA. Compaction keeps `graph_type` (`de_bruijn`, `repeat`, `lca`, or any other declared type) and stores `k` only when the source graph declared it. It is not an annotation database, and unitig ids are not stable biological identifiers.
+CDBG is the stored form of a ToCUMG (totally coloured universal metagenomic graph). It stores compacted topology, unitig sequences, sample colours, the mapping back to CFA, and an optional columnar annotation sidecar. Compaction keeps `graph_type` (`de_bruijn`, `repeat`, `lca`, or any other declared type) and stores `k` only when the source graph declared it. The sidecar is not a dense feature matrix and it is not the CGT. Unitig ids are not stable biological identifiers.
 
 ```text
 cdbg/
@@ -68,7 +68,8 @@ cdbg/
 ├── links.tsv
 ├── mapping.tsv
 ├── colors.tsv       # optional, copied from CFA
-└── labels.tsv       # optional dictionary only
+├── labels.tsv       # optional dictionary only
+└── annotations/     # optional; omitted when the graph has no layers
 ```
 
 `mapping.tsv` is mandatory:
@@ -81,17 +82,17 @@ cfa_node_id    unitig_id    ordinal    length    color_set
 
 ### Compaction rule
 
-Repeatedly merge the lexicographically first edge `u → v` where `u` has out-degree 1, `v` has in-degree 1, `u` is not `v`, and the orientation is `++` or omitted. The merged sequence is `seq(u) + seq(v)[overlap:]`. For `de_bruijn` the overlap is `k - 1`. For any other type it is the edge `overlap` column, or metadata `overlap` when the edge does not carry one. A mismatch raises `ContractError` and the edge is kept rather than dropped. Non-forward orientations are never fused. A graph with no overlap contract keeps identity unitigs, one per CFA node, and keeps its `graph_type`. `gfa_to_cfa` loads a Flye repeat graph from GFA `S` and `L` lines as `graph_type: repeat` and does not invent `k`.
+Repeatedly merge the lexicographically first edge `u → v` where `u` has out-degree 1, `v` has in-degree 1, `u` is not `v`, and the orientation is `++` or omitted. The merged sequence is `seq(u) + seq(v)[overlap:]`. For `de_bruijn` the overlap is `k - 1`. For any other type it is the edge `overlap` column, or metadata `overlap` when the edge does not carry one. Every forward edge with a defined overlap must match; a mismatch raises and no CDBG is written. Non-forward orientations are never fused. A graph with no overlap contract keeps identity unitigs, one per CFA node, and keeps its `graph_type`. `gfa_to_cfa` loads a Flye repeat graph from GFA `S` and `L` lines as `graph_type: repeat` and does not invent `k`.
 
 A unitig's colour is the union of its members' colours. Per-node colours stay on the mapping, so annotation transfer never depends on that union. Every original edge ends up either as an internal edge of one unitig or as a link.
 
-`CFA → CDBG → CFA` restores sequences, edge endpoints, edge ids, and colours. Numeric feature columns are not part of CDBG; join them from the original CFA through the mapping.
+`CFA → CDBG → CFA` restores sequences, edge endpoints, edge ids, and colours. Compaction does not copy numeric CFA columns and does not aggregate them. After compaction, `transfer_annotations` may store selected columns on the sidecar: a CFA node value stays an `internal_node` row keyed by that CFA id, and a CFA edge value is an `internal_edge` row when the edge was absorbed or an `edge` row when it is still a link. `aggregate_annotations` writes a unitig-level row only for an explicit policy (`mean`, `sum`, `min`, `max`, `median`, `weighted_mean`, `union`, `majority`, `keep_per_member`). A missing member value raises `ContractError` and is not imputed. Each layer records source, method, version, parameters, and the parent graph id. The sidecar is optional, so schema 1.0 is unchanged.
 
 A Bifrost `graph.gfa` / `graph.color.bfg` / `graph.bfi` bundle is an allowed backend for a later implementation. The backend in this repository is the pure-Python compactor in `converters/cfa_to_cdbg.py` and does not call Bifrost.
 
 ## CGT
 
-CGT is the runtime object for learning. No DNA requirement, no dense `N × N` adjacency, no per-node Python objects. Topology is CSR (`indptr`, `indices`); CSC is not part of schema 1.0.
+CGT is the runtime object for learning. No DNA requirement, no dense `N × N` adjacency, no per-node Python objects. Topology stored on disk is CSR (`indptr`, `indices`). `csc_from_cgt` derives an incoming index for predecessor walks. That index is not stored, is not required on load, and does not reorder edge features. `resolve_sequence` reads unitig DNA from the source CDBG. The CGT row does not gain a DNA column.
 
 Nodes are renumbered `0 .. N-1` in unitig-id order. `mapping.tsv` keeps `dense_id`, `source_id` (the CDBG unitig id), and `cfa_node_ids`.
 
@@ -104,7 +105,13 @@ C_node  uint8    (N, S)
 C_edge  uint8    (E, S)
 ```
 
-`indices[j]`, `edge_features[j]`, `edge_labels[j]`, and `edge_colors[j]` describe the same directed adjacency entry. Node row `i` is dense id `i`. Colour columns follow sorted `color_id`. On-disk arrays are `.npy` files, which is a physical choice and not part of the logical contract.
+`indices[j]`, `edge_features[j]`, `edge_labels[j]`, and `edge_colors[j]` describe the same directed adjacency entry. Node row `i` is dense id `i`. Colour columns follow sorted `color_id`. Features, training labels, colours, and predictions are different objects. Labels are not columns of `X`. Predictions are joined by `dense_id`, `source_id`, and CFA ids and are not written into the CGT arrays. An optional feature registry records each `X` column's name, namespace, source annotation, normalization, and dtype. A directory written without that registry still loads, and loading does not invent one. On-disk arrays are `.npy` files, which is a physical choice and not part of the logical contract.
+
+`node_annotation` and `edge_annotation` append unitig-level and link-level numeric sidecar columns. An internal-edge layer is not copied into `X_edge`. A per-CFA-node layer is not aggregated into `X_node`; join it with `node_lineage`.
+
+## Edit proposals
+
+An edit proposal is not a fourth graph format. `apply_edit_proposal` returns a new CDBG and does not modify the input. A split is allowed only between CFA members. The new unitig ids record the parent unitig id and are not biological names. A merge is allowed only across one forward link whose overlap matches. `metadata.edit_provenance` is optional, so a directory without it still loads. Schema version stays 1.0.
 
 ## PyG adapter
 

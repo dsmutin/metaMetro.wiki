@@ -40,6 +40,22 @@ The read rule writes the `sample` namespace. Taxonomy stays in `labels.tsv` unde
 
 Other namespaces are allowed and are not a breaking change. The [transit graph](Transit-graph) uses `transport_type` and `route` on the same mechanism.
 
+## Registry used by benchbuild
+
+`metametro benchbuild` applies every automatic colouring that can run. `metametro benchbuild --list-colourings` prints the registry. `--colouring NAME` replaces the automatic set.
+
+| Colouring | Namespace | Automatic | Runs when |
+| --- | --- | --- | --- |
+| `as_built` | colours already on the CFA | yes | Always |
+| `read_depth` | `sample` | yes | Reads, sample ids, and an integer `k` |
+| `composition_kmeans` | `composition` | yes | At least two nodes have sequences. Clusters are not genome labels |
+| `kraken2` | `kraken2` | yes | A Kraken2 table is present, or `kraken2` and a database are |
+| `kaiju` | `kaiju` | yes | A Kaiju table is present, or `kaiju` and a database are |
+| `decaying` | `decaying` | yes | The graph already has colours and at least one edge |
+| `read_accession` | `accession` | no | Only when named with `--colouring`, and reads are present |
+
+`composition_kmeans` fits k-mer composition on the sequences alone. `kraken2` and `kaiju` paint classifier taxids through `paint_namespace`. `decaying` mixes each node's colour mass with its neighbours and keeps a colour when the mass stays at or above the threshold. `filter_colours` is a later selection, not one of these passes: it drops colour ids on a CFA, CDBG, or CGT and does not change topology. See [Contracts](Contracts).
+
 ## What compaction does with colours
 
 A unitig's colour set is the union of its members' sets. The per-node sets stay on `mapping.tsv`, so a downstream consumer can recover which member contributed which colour instead of trusting the union.

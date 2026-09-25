@@ -2,7 +2,7 @@
 
 `pytest -m mandatory` runs on every change. It uses in-memory fixtures and temporary directories. It does not download genomes and it does not call Samovar or MEGAHIT.
 
-Inside the `metametro` conda environment that command passes 49 tests. The full suite there is 49 passed and 1 skipped, because the PyG test has nothing to import. Inside `metametro-pyg` the full suite is 50 passed.
+The mandatory marker selects 152 tests. The full suite collects those 152 plus 1 optional test. Inside `metametro` the optional test is skipped, because PyTorch Geometric is not installed. Inside `metametro-pyg` it is collected as well.
 
 | Check | Fixture |
 | --- | --- |
@@ -16,6 +16,13 @@ Inside the `metametro` conda environment that command passes 49 tests. The full 
 | Prediction count equals node count, and the CGT is unchanged | bubble |
 | Genome to reads to graph to colour to CDBG to CGT to analysis ids | `synthetic_genomes` |
 | Transit CFA overlap, coverage, colours, determinism, missing inputs | four stops, three modes |
+| Dense-id lineage, internal CFA edge ids, CSR edge ids after permutation | chain and bubble |
+| Annotation transfer, sidecar round trip, aggregation policies, CGT alignment | chain and bubble |
+| Feature registry, label separation, derived CSC, unitig sequence lookup | bubble CGT |
+| Edit proposals: split, merge, add and remove links, unchanged input | chain CDBG |
+| Three-state figure and Fruchterman–Reingold placement | transit graph |
+| `benchbuild` registry, in-process identity, contract-only communities, `--all` | temporary bench directories |
+| `filter_colours` on CFA, CDBG, and CGT | bubble |
 
 The bubble has a branch, a join, a node in two samples, an unclassified label, and distinct edge features.
 
