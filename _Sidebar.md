@@ -1,4 +1,4 @@
-**MetaMetro**
+**metaMetro**
 
 - [Home](Home)
 - [Installation](Installation)
@@ -13,6 +13,7 @@
 
 - [T-phage baseline](T-phage-baseline)
 - [Transit graph](Transit-graph)
+- [Benchmarks](Benchmarks)
 - [Testing](Testing)
 
 **Code**

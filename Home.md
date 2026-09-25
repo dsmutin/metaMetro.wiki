@@ -1,8 +1,8 @@
-# MetaMetro
+# metaMetro <img src="https://raw.githubusercontent.com/dsmutin/MetaMetro.wiki/master/metaMetro.png" align="right" width="180" alt="metaMetro logo">
 
-Metagenomic assembly totally coloured graph representations
+Totally coloured graphs for metagenomic assembly and graph learning
 
-MetaMetro carries one identity chain through three graph representations: **CFA** is the canonical exchange format, **CDBG** is a ToCUMG (totally coloured universal metagenomic graph), and **CGT** is the CSR tensor that graph learning reads. Seven contracts describe the steps between them. A contract fixes what must survive a step; the code under it can be swapped without renegotiating the contract.
+metaMetro keeps one identity chain from genomes and reads through three graph representations. **CFA** is the canonical exchange format, **CDBG** is a ToCUMG (totally coloured universal metagenomic graph), and **CGT** is the CSR tensor that graph learning reads. Seven contracts describe the steps between them. A contract fixes what must survive a step; the code under it can be swapped without renegotiating the contract.
 
 ```bash
 conda env create -f environment.yml
@@ -37,12 +37,13 @@ genome → read → CFA node → CDBG unitig → CGT dense id → analysis resul
 | --- | --- |
 | [T-phage baseline](T-phage-baseline) | Five phage genomes → Samovar ISS reads → MEGAHIT intermediate graph → colouring → CDBG → CGT → two GCN backends, with the counts that run produced. |
 | [Transit graph](Transit-graph) | A CFA built from a GTFS transit feed. Shows that the format is a graph contract, not a DNA-only container. |
+| [Benchmarks](Benchmarks) | `metametro benchbuild`: in-process bubbles, pinned NCBI communities, and the rule that evaluation targets stay out of the graph. |
 | [Testing](Testing) | Mandatory versus optional pytest, what each fixture checks, the two GitHub Actions workflows. |
 
 ### Typical path
 
 1. [Installation](Installation) → `conda env create -f environment.yml`
-2. `pytest -m mandatory` — 49 tests, no downloads, no external assembler
+2. `pytest -m mandatory` — 120 tests, no downloads, no external assembler
 3. [Formats](Formats) and [Contracts](Contracts) — read these before adding a stage
 4. [T-phage baseline](T-phage-baseline) — the full external run, including the MEGAHIT intermediate graph
 5. [Colouring](Colouring) — when sample colours or annotation transfer matter
