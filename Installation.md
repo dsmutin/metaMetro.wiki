@@ -1,12 +1,14 @@
 # Installation
 
-Conda is the only supported install path. There is no pip-first path, and the package is used from `src` through `PYTHONPATH`, which `environment.yml` sets.
+Conda is the only supported environment. There is no pip-first path: every dependency comes from `environment.yml`, and `pip` only installs the package itself into that environment (with `--no-deps`), which gives the `metametro` command and `python -m metametro`. CI runs the same step.
 
 ## Required environment
 
 ```bash
 conda env create -f environment.yml
 conda activate metametro
+python -m pip install --no-deps --no-build-isolation -e .
+metametro --version
 pytest -m mandatory
 ```
 
