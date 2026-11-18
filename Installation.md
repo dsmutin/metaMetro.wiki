@@ -12,7 +12,7 @@ metametro --version
 pytest -m mandatory
 ```
 
-Every dependency is pinned to the version the solver returned, and the channel list is `conda-forge` plus `nodefaults`, so no Anaconda Terms-of-Service acceptance is needed:
+Every Python dependency is pinned to the version the solver returned, and the channel list is `conda-forge` plus `nodefaults`, so no Anaconda Terms-of-Service acceptance is needed:
 
 | Package | Version |
 | --- | --- |
