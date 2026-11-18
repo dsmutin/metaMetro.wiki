@@ -9,7 +9,7 @@ metametro benchbuild --all
 metametro benchbuild bubble_strain_2 --colouring as_built
 ```
 
-`--all` builds every in-process graph and writes a contract for every community and external benchmark. It does not download genomes or call R. `--all --execute` also downloads and assembles those. `spb_ground_transit` still needs `--gtfs`. A directory that already has `manifest.yaml` and `identity.sha256` is left unchanged.
+`--all` builds every in-process graph and writes a contract for every community and external benchmark. It does not download genomes or call R. `--all --execute` also downloads and assembles those. A single benchmark is different: `metametro benchbuild <name>` downloads and assembles by default, and `--contract-only` writes only the contract. `--execute` has an effect only together with `--all`. `spb_ground_transit` still needs `--gtfs`. A directory that already has `manifest.yaml` and `identity.sha256` is left unchanged.
 
 A build writes `cfa/`, `cdbg/`, and `cgt/`, plus `ground_truth/` for evaluation labels. Those labels are not a model input. A column or colour namespace that carries `truth_taxon_id`, `expected_action`, `genome_abundance`, or a `truth` namespace is rejected.
 
@@ -55,7 +55,7 @@ These nine graphs are written without a download.
 
 ## Pinned communities
 
-Accession tables and a lognormal read draw (seed 42, sigma 1.5) are the contract. A full build needs `datasets`, Samovar, and MEGAHIT. Without `--execute`, there is no graph and no colouring.
+Accession tables and a lognormal read draw (seed 42, sigma 1.5) are the contract. A full build needs `datasets`, Samovar, and MEGAHIT. `--all` without `--execute`, or a single build with `--contract-only`, writes the contract only, with no graph and no colouring.
 
 | Name | Data | Colourings | Description |
 | --- | --- | --- | --- |
