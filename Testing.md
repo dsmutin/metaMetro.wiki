@@ -34,8 +34,8 @@ The bubble has a branch, a join, a node in two samples, an unclassified label, a
 
 | Workflow | When | What |
 | --- | --- | --- |
-| `required-tests` | push and pull request to `main` | `pytest -m mandatory` in the `metametro` environment |
-| `full-tests` | a published release, or a manual run | the whole suite, `examples/toy/run.py`, and every other `examples/*/run.py` |
+| `required-tests` | push and pull request to `main`, or a manual run | in the `metametro` environment: install the package with `pip install --no-deps -e .`, `metametro --version`, `metametro benchbuild --list`, `pytest -m mandatory` |
+| `full-tests` | push to `main`, a published release, or a manual run | the same install, the whole suite (`pytest`), `metametro benchbuild --all`, loading every build with `check_registry`, `examples/toy/run.py`, and every other `examples/*/run.py` or `examples/*/pipeline.sh` |
 
 ## What pytest does not run
 
