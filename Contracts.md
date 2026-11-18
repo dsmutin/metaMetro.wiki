@@ -91,8 +91,11 @@ This implementation trains a minimal graph convolution whose target is the integ
 result[]: dense_id, source_id, cfa_node_ids, predicted_label, probability,
           predicted_class, confidence, model_id, model_version
 mapping
-metadata: contract, backend, model_id, model_version, confidence, seed, epochs
+metadata: contract, contract_version, backend, model_id, model_version,
+          confidence, seed, epochs, num_predictions, graph_id
 ```
+
+`run_ds` writes `contract: ds_on_cgt` and `contract_version: "1.0"`. `num_predictions` is the number of result rows, which equals the node count. `graph_id` is copied from the CGT `source.graph_id` metadata and is `None` when the CGT has none.
 
 `predicted_class` is the same integer as `predicted_label`. `confidence` is that class probability. The current models return only a softmax distribution, so confidence is not a separate uncertainty estimate and not an accuracy. `run_ds` does not emit edge predictions. `run_ds` copies arrays before training and raises if the input CGT changed. A model that produces embeddings must return a new CGT or a result table, not write into the caller's arrays.
 
