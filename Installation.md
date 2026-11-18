@@ -38,7 +38,7 @@ pytest -m optional
 
 That environment adds `pytorch-cpu` 2.13.0 (`cpu_mkl`, Python 3.12 build) and `pytorch_geometric` 2.8.0.post1, both from conda-forge. It cannot reuse the `setuptools` pin from the required file: conda-forge `pytorch` requires `setuptools <82`, so `environment-pyg.yml` asks for `setuptools<82` and resolves to 81.0.0.
 
-The suite collects 152 mandatory tests and 1 optional test. Inside `metametro` the optional PyG test is skipped. Inside `metametro-pyg` that test is collected as well.
+The suite collects every mandatory test (the README gives the current number; `pytest -m mandatory --collect-only -q` counts them) and 1 optional test. Inside `metametro` the optional PyG test is skipped. Inside `metametro-pyg` that test is collected as well.
 
 ## Conda package
 

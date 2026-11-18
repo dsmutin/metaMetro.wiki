@@ -2,7 +2,7 @@
 
 `pytest -m mandatory` runs on every change. It uses in-memory fixtures and temporary directories. It does not download genomes and it does not call Samovar or MEGAHIT.
 
-The mandatory marker selects 152 tests. The full suite collects those 152 plus 1 optional test. Inside `metametro` the optional test is skipped, because PyTorch Geometric is not installed. Inside `metametro-pyg` it is collected as well.
+The README gives the current number of mandatory tests. To count them yourself, run `pytest -m mandatory --collect-only -q`. The full suite collects those plus 1 optional test. Inside `metametro` the optional test is skipped, because PyTorch Geometric is not installed. Inside `metametro-pyg` it is collected as well.
 
 | Check | Fixture |
 | --- | --- |

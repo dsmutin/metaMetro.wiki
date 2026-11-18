@@ -43,7 +43,7 @@ genome → read → CFA node → CDBG unitig → CGT dense id → analysis resul
 ### Typical path
 
 1. [Installation](Installation) → `conda env create -f environment.yml`
-2. `pytest -m mandatory` — 157 tests, no downloads, no external assembler
+2. `pytest -m mandatory` — no downloads, no external assembler
 3. [Formats](Formats) and [Contracts](Contracts) — read these before adding a stage
 4. [T-phage baseline](T-phage-baseline) — the full external run, including the MEGAHIT intermediate graph
 5. [Colouring](Colouring) — when sample colours or annotation transfer matter
