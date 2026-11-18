@@ -29,6 +29,8 @@ Kraken2 and Kaiju colours are classifier evidence, not simulation taxon ids. On 
 
 Reads are unstranded. A read and its reverse complement cover the same node and count as one observation, and the reverse complement of a junction adds to the same edge total. A palindromic junction is not counted twice.
 
+The edge orientation picks the strand of each endpoint before the junction is cut. The first character is the source and the second the target; `-` means that endpoint's sequence is reverse-complemented, `+` means it is used as stored. An edge without an orientation is read as `++`. Any other value is an error.
+
 A sample with zero observations stays uncoloured. Depth is never imputed.
 
 ## Set operations
