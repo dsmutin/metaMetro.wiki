@@ -103,7 +103,11 @@ y_node  int64    (N,)         optional
 y_edge  int64    (E,)         optional
 C_node  uint8    (N, S)
 C_edge  uint8    (E, S)
+W_node  float32  (N, S)       optional, node_color_weights.npy
+W_edge  float32  (E, S)       optional, edge_color_weights.npy
 ```
+
+`node_color_weights.npy` and `edge_color_weights.npy` are an optional float32 channel beside the colour masks, with the same shape as `C_node` and `C_edge`. Each value is a finite score in [0, 1], and a positive weight requires mask value 1 in the same cell. The two files come together or not at all; a directory without them has no weight channel and still loads. `cgt_from_csr` fills them when it is given colour weights, and `filter_colours` drops weight columns together with mask columns. The weights are not features and are not concatenated into `X`. A hard Kraken taxid stays a mask bit; a Kraken probability goes in the weight channel beside that bit.
 
 `indices[j]`, `edge_features[j]`, `edge_labels[j]`, and `edge_colors[j]` describe the same directed adjacency entry. Node row `i` is dense id `i`. Colour columns follow sorted `color_id`. Features, training labels, colours, and predictions are different objects. Labels are not columns of `X`. Predictions are joined by `dense_id`, `source_id`, and CFA ids and are not written into the CGT arrays. An optional feature registry records each `X` column's name, namespace, source annotation, normalization, and dtype. A directory written without that registry still loads, and loading does not invent one. On-disk arrays are `.npy` files, which is a physical choice and not part of the logical contract.
 
