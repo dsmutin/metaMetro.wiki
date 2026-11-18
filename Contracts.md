@@ -99,6 +99,18 @@ metadata: contract, contract_version, backend, model_id, model_version,
 
 `predicted_class` is the same integer as `predicted_label`. `confidence` is that class probability. The current models return only a softmax distribution, so confidence is not a separate uncertainty estimate and not an accuracy. `run_ds` does not emit edge predictions. `run_ds` copies arrays before training and raises if the input CGT changed. A model that produces embeddings must return a new CGT or a result table, not write into the caller's arrays.
 
+Predictions can also be held as `GraphPrediction` objects (`metametro.formats.cgt.predictions`, exported from `metametro`). They are not features, labels, or colours, and they are never written into the CGT. Fields:
+
+```text
+GraphPrediction: dense_id, source_id, cfa_ids, predicted_class, probability,
+                 confidence, model_id, model_version, target, csr_slot
+```
+
+- `predictions_from_ds(result)` wraps the `run_ds` rows as node predictions (`target="node"`, `csr_slot=None`). `source_id` is the CDBG unitig id, `cfa_ids` are its member CFA node ids, and `predicted_class` is the integer `predicted_label`. It does not take a CGT and does not create edge predictions.
+- `edge_prediction(cgt, csr_slot, *, predicted_class, probability, confidence, model_id, model_version, cdbg)` builds one edge prediction (`target="edge"`) for an existing CSR slot. `dense_id` is the CSR source node, `source_id` and the single `cfa_ids` entry are the CFA edge id of that link, and `csr_slot` is the CSR position. The caller supplies the class and the numbers; the CGT arrays are not written.
+
+`probability` and `confidence` must be finite numbers in [0, 1].
+
 The tested property is that the prediction count equals the node count and every prediction still carries its CFA ids. Accuracy on a four-node bubble is not a performance claim.
 
 Breaking: results that cannot be joined back to `dense_id` or a CFA id. A different model is not breaking.
