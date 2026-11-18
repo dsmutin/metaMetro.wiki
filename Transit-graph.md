@@ -20,6 +20,10 @@ Each node sequence has length `2 * (k - 1)` (40 bases at the default `k = 21`). 
 
 The same stops and trips always produce the same sequences: the tape is a counter, not a hash.
 
+## Merging stops
+
+A GTFS feed gives each mode, and often each side of a street, its own stop id. Before the graph is built, `examples/spb_transit/build_cfa.py` merges stop ids that have the same name and stand at most 60 m apart (`metametro.transit_stops.cluster_stops`). Names are compared case-insensitively with whitespace collapsed; different names are never merged, however close they are. The link is transitive. The merged stop keeps the smallest member id, and its longitude and latitude are the mean of the members. Consecutive visits of a trip that fall into one merged stop become one visit. The CFA node table stores `longitude` and `latitude` for every stop. 60 m is where the nearest cross-mode distance for one name in the Saint Petersburg feed stops falling; the CFA metadata records it under `source` as `same_stop_metres`, next to `feed_stops` and `physical_stops`.
+
 ## Coverage
 
 The feed does not publish passenger counts, so coverage is a simulated passenger flow. Each route draws one intensity from a normal distribution whose mean `x` is the number of distinct stops on that route and whose standard deviation is `sqrt(x)`. A negative draw is set to 0. The intensity is added to every stop the route serves, so node coverage is the sum of the intensities of its routes. Edge coverage is the mean of the two endpoint node coverages. `passenger_seed` (default 0) fixes the draws, so the same feed and seed give the same coverage. The CFA records the rule as `coverage_rule: simulated_passenger_normal`, together with `passenger_seed`, `passenger_x: distinct_stops_on_route`, and `passenger_distribution`.
