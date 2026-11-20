@@ -54,7 +54,7 @@ Rules the validator enforces:
 | References | Every edge endpoint names an existing node. Every colour and label id is defined in its dictionary. |
 | Colour sets | Comma-separated integer ids, for example `0,1`. |
 
-`colors.tsv` holds `color_id`, `namespace`, `value` (`name` is accepted for `value`). `labels.tsv` holds `label_id`, `namespace`, `value`. Taxonomy, functional annotation, and sample membership live in different namespaces. A sample colour is not a taxonomic label.
+`colors.tsv` holds `color_id`, `namespace`, `value` (`name` is accepted for `value`). `labels.tsv` holds `label_id`, `namespace`, `value`. Taxonomy, functional annotation, and sample membership live in different namespaces. A sample colour is not a taxonomic label. On a built bench, gold `taxon` is not in `colors.tsv`; it is in `ground_truth/` and is read with `load_bench_gold`.
 
 ## CDBG
 
@@ -109,7 +109,7 @@ W_edge  float32  (E, S)       optional, edge_color_weights.npy
 
 `node_color_weights.npy` and `edge_color_weights.npy` are an optional float32 channel beside the colour masks, with the same shape as `C_node` and `C_edge`. Each value is a finite score in [0, 1], and a positive weight requires mask value 1 in the same cell. The two files come together or not at all; a directory without them has no weight channel and still loads. `cgt_from_csr` fills them when it is given colour weights, and `filter_colours` drops weight columns together with mask columns. The weights are not features and are not concatenated into `X`. A hard Kraken taxid stays a mask bit; a Kraken probability goes in the weight channel beside that bit.
 
-`indices[j]`, `edge_features[j]`, `edge_labels[j]`, and `edge_colors[j]` describe the same directed adjacency entry. Node row `i` is dense id `i`. Colour columns follow sorted `color_id`. Features, training labels, colours, and predictions are different objects. Labels are not columns of `X`. Predictions are joined by `dense_id`, `source_id`, and CFA ids and are not written into the CGT arrays. An optional feature registry records each `X` column's name, namespace, source annotation, normalization, and dtype. A directory written without that registry still loads, and loading does not invent one. On-disk arrays are `.npy` files, which is a physical choice and not part of the logical contract.
+`indices[j]`, `edge_features[j]`, `edge_labels[j]`, and `edge_colors[j]` describe the same directed adjacency entry. Node row `i` is dense id `i`. Colour columns follow sorted `color_id`. Features, training labels, colours, and predictions are different objects. Labels are not columns of `X`. A colour is not a feature and not a label. A bench CGT never has gold `taxon` columns; those live in `ground_truth/` (`load_bench_gold_cgt`). Predictions are joined by `dense_id`, `source_id`, and CFA ids and are not written into the CGT arrays. An optional feature registry records each `X` column's name, namespace, source annotation, normalization, and dtype. A directory written without that registry still loads, and loading does not invent one. On-disk arrays are `.npy` files, which is a physical choice and not part of the logical contract.
 
 `dump_cgt` writes and `load_cgt` reads this directory:
 

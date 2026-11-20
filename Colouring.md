@@ -10,10 +10,10 @@ A colour is a set of integer ids defined in `colors.tsv`. Nodes and edges are co
 | --- | --- | --- | --- |
 | `as_built` | whatever is already on the graph | yes | identity |
 | `read_depth` | `sample` | yes | vertex depth and junction density |
-| `composition_kmeans` | `composition` | yes | canonical k-mer k-means (k=4, 8 clusters, seed 0) |
+| `composition_kmeans` | `composition` | yes | k-means of the CGT node features (canonical k-mers and coverage; k=4, 8 clusters, seed 0). The `composition` columns of `node_colors` equal `kmeans_onehot(node_features, 8, 0)`, the same matrix ParaGVAE used as a fallback |
 | `kraken2` | `kraken2` | yes | contig taxids from Kraken2 |
 | `kaiju` | `kaiju` | yes | contig taxids from Kaiju |
-| `decaying` | `decaying` | yes | neighbour leakage of existing colour mass (decay 0.5 × 4 hops) |
+| `decaying` | `decaying` | yes | neighbour leakage of the first of `sample`, `kraken2`, `kaiju`, `composition` on the graph (decay 0.5 × 4 hops). `taxon` is never a source |
 | `read_accession` | `accession` | no | ISS read-id prefix. Simulated accessions leak truth |
 
 Kraken2 and Kaiju colours are classifier evidence, not simulation taxon ids. On a half community the classifier library is the **parent** pin's full `db` set. The metagenome and graph stay half.
@@ -58,7 +58,7 @@ graph = load_bench_cdbg(bench_dir, namespaces=namespaces_for(("kraken2", "decayi
 only_kraken = filter_colours(graph, namespace="kraken2")
 ```
 
-A CGT has no colour dictionary. Namespace selection is applied on the CDBG, then the tensor is rebuilt (`load_bench_cgt`).
+A requested namespace that has no rows in the colour dictionary raises `ContractError`. If that name is gold `taxon`, the message points to `load_bench_gold`. A raw CFA that still carries `taxon` is filtered as usual. On a built bench, gold `taxon` lives in `ground_truth/`; read it with `load_bench_gold` or `load_bench_gold_cgt`. Asking a bench loader for `namespaces=["taxon"]` is an error, not an empty layer. A CGT has no colour dictionary. Namespace selection is applied on the CDBG, then the tensor is rebuilt (`load_bench_cgt`).
 
 New colouring methods belong in MetaMetro and a pull request. Do not mock a colouring in BubbleBlower, metaMalevich, or ParaGVAE.
 

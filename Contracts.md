@@ -59,7 +59,7 @@ Breaking: changing what `node_id` means, dropping a sequence, or making topology
 
 ## 4. Colouring
 
-Colouring is an operation on a CFA, not a new graph type. Node ids, edge ids, sequences, and endpoints do not change. Details and the read rule are on [Colouring](Colouring).
+Colouring is an operation on a CFA, not a new graph type. Node ids, edge ids, sequences, and endpoints do not change. Details and the read rule are on [Colouring](Colouring). Gold `taxon` is not a colour of a built graph: a bench build moves it to `ground_truth/` before any colouring runs, and the leakage guard rejects a built CFA that still has a `taxon` namespace.
 
 Breaking: changing colour-set semantics, or a colouring pass that edits topology.
 
@@ -117,7 +117,7 @@ Breaking: results that cannot be joined back to `dense_id` or a CFA id. A differ
 
 ## Colour filter
 
-`filter_colours` is not a stage between formats. It applies to a CFA, a CDBG (ToCUMG), or a CGT and returns a new graph of that same kind. Sequences, topology, features, and labels stay. Colour ids that are not selected are removed. On a CDBG the unitig colour is rebuilt as the union of the remaining member colours, including internal-edge colours. On a CGT the `uint8` mask columns and the optional float32 colour weights for the dropped ids are removed together. Surviving columns follow increasing `color_id`. A CGT has no colour namespace, so it is filtered by `color_ids` only. The input object is not modified. Contract version `filter_colours` is 1.0.
+`filter_colours` is not a stage between formats. It applies to a CFA, a CDBG (ToCUMG), or a CGT and returns a new graph of that same kind. Sequences, topology, features, and labels stay. Colour ids that are not selected are removed. On a CDBG the unitig colour is rebuilt as the union of the remaining member colours, including internal-edge colours. On a CGT the `uint8` mask columns and the optional float32 colour weights for the dropped ids are removed together. Surviving columns follow increasing `color_id`. A requested namespace that has no rows in the colour dictionary raises `ContractError`. If that name is in `GOLD_NAMESPACES` (`taxon`), the message points to `load_bench_gold`. A raw CFA or CDBG that does carry `taxon` is filtered as usual. A CGT has no colour namespace, so it is filtered by `color_ids` only. The input object is not modified. Contract version `filter_colours` is 1.0.
 
 Breaking: a filter that changes topology, feature columns, or which CSR slot a colour column belongs to. Selecting fewer colour ids is the operation itself, not a schema change. Schema versions stay 1.0.
 

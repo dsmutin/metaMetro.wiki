@@ -11,7 +11,7 @@ metametro benchbuild bubble_strain_2 --colouring as_built
 
 `--all` builds every in-process graph and writes a contract for every community and external benchmark. It does not download genomes or call R. `--all --execute` also downloads and assembles those. A single benchmark is different: `metametro benchbuild <name>` downloads and assembles by default, and `--contract-only` writes only the contract. `--execute` has an effect only together with `--all`. `spb_ground_transit` still needs `--gtfs`. A directory that already has `manifest.yaml` and `identity.sha256` is left unchanged.
 
-A build writes `cfa/`, `cdbg/`, and `cgt/`, plus `ground_truth/` for evaluation labels. Those labels are not a model input. A column or colour namespace that carries `truth_taxon_id`, `expected_action`, `genome_abundance`, or a `truth` namespace is rejected.
+A build writes `cfa/`, `cdbg/`, and `cgt/`, plus `ground_truth/` for evaluation labels. Those labels are not a model input. A column or colour namespace that carries `truth_taxon_id`, `expected_action`, `genome_abundance`, a `truth` namespace, or the gold `taxon` namespace is rejected. On the five hand-built bubble benches the gold taxon labels are written to `ground_truth/taxon_nodes.tsv` and `ground_truth/taxon_edges.tsv`. Evaluation reads them with `load_bench_gold` or `load_bench_gold_cgt`. Asking `load_bench_cfa`, `load_bench_cdbg`, or `load_bench_cgt` for `namespaces=["taxon"]` raises `ContractError`.
 
 The CGT also has a feature layer in `node_features.npy`, separate from colours. On each of the nine in-process benchmarks it has 137 columns: 136 `kmer:k4:<kmer>` columns (L2-normalised canonical 4-mer counts of the unitig, written when every unitig has a sequence) and `coverage` (the mean CFA node coverage of the unitig, written when the CFA has a `coverage` column). `manifest.yaml` records `features.kmer_k`. The layer adds no colour namespace and does not change `identity.sha256`. `load_bench_cgt(outdir)` rebuilds it; `load_bench_cgt(outdir, features=False)` gives an empty feature matrix.
 
@@ -25,15 +25,15 @@ A build applies every automatic colouring that can run. `--colouring` replaces t
 
 | Colouring | Namespace | Auto | When it runs |
 | --- | --- | --- | --- |
-| `as_built` | colours already on the CFA | yes | Always |
+| `as_built` | colours already on the CFA | yes | Always; gold `taxon` is moved to `ground_truth/` first |
 | `read_depth` | `sample` | yes | Reads and an integer `k` |
-| `composition_kmeans` | `composition` | yes | At least two sequenced nodes. Not a genome label |
+| `composition_kmeans` | `composition` | yes | At least two sequenced unitigs. k-means of the CGT node features (canonical k-mers and `coverage`; 8 clusters, seed 0), the same matrix ParaGVAE used as a fallback |
 | `kraken2` | `kraken2` | yes | Kraken2 output, or `kraken2` plus a database |
 | `kaiju` | `kaiju` | yes | Kaiju output, or `kaiju` plus an FM-index |
-| `decaying` | `decaying` | yes | The graph already has colours and edges |
+| `decaying` | `decaying` | yes | The graph has edges and an allowed source layer; it leaks the first of `sample`, `kraken2`, `kaiju`, `composition` on the graph, never `taxon` |
 | `read_accession` | `accession` | no | Named with `--colouring`. Simulated accessions leak truth, so this is not automatic |
 
-A half community still simulates the half metagenome. Its Kraken2 and Kaiju library is the parent pin's full `db` set, not the half set. `filter_colours` selects namespaces after the build. It does not recolour.
+A half community still simulates the half metagenome. Its Kraken2 and Kaiju library is the parent pin's full `db` set, not the half set. `filter_colours` selects namespaces after the build. It does not recolour. A requested namespace that is not on the graph raises `ContractError`. Gold `taxon` is not a colour namespace of a built graph; read it with `load_bench_gold`.
 
 The tables below list the colours the generator writes. `as_built` keeps them. The other automatic colourings are added only when their inputs exist.
 
@@ -43,17 +43,17 @@ These nine graphs are written without a download.
 
 | Name | Data | Colourings | Description |
 | --- | --- | --- | --- |
-| `bubble_strain_2` | Hand-built 4-node CFA. Was `strain_bubble`, `bubbleblower_toy` | `taxon` (`taxon_1`, `taxon_2`); `as_built` | BubbleBlower toy. Two taxa, one bubble. Truth: retain |
-| `bubble_error_1` | Hand-built CFA. Was `error_bubble` | `taxon` (`taxon_2`); `as_built` | One taxon, one error bubble. Truth: pop |
-| `bubble_nested_2` | Hand-built CFA. Was `nested_bubbles` | `taxon`; `as_built` | Two taxa, one outer bubble and one inner bubble |
-| `bubble_shared_2` | Hand-built CFA. Was `shared_duplicate_node` | `taxon`; `as_built` | Two taxa share one node. No bubble |
-| `bubble_strain_3_n50` | Seed 42. Was `bubble_benchmark` | `taxon` (`strain_A`, `strain_B`, `strain_C`); `as_built` | Three strains, 50 disjoint bubbles (25 strain, 25 error) |
+| `bubble_strain_2` | Hand-built 4-node CFA. Was `strain_bubble`, `bubbleblower_toy` | gold `taxon` (`taxon_1`, `taxon_2`) in `ground_truth/`; `as_built` | BubbleBlower toy. Two taxa, one bubble. Truth: retain |
+| `bubble_error_1` | Hand-built CFA. Was `error_bubble` | gold `taxon` (`taxon_2`) in `ground_truth/`; `as_built` | One taxon, one error bubble. Truth: pop |
+| `bubble_nested_2` | Hand-built CFA. Was `nested_bubbles` | gold `taxon` in `ground_truth/`; `as_built` | Two taxa, one outer bubble and one inner bubble |
+| `bubble_shared_2` | Hand-built CFA. Was `shared_duplicate_node` | gold `taxon` in `ground_truth/`; `as_built` | Two taxa share one node. No bubble |
+| `bubble_strain_3_n50` | Seed 42. Was `bubble_benchmark` | gold `taxon` (`strain_A`, `strain_B`, `strain_C`) in `ground_truth/`; `as_built` | Three strains, 50 disjoint bubbles (25 strain, 25 error) |
 | `bubble_reads_2` | 40 reads, length 12, k=5, seed 1. Was `bubbleblower_reads` | `sample` (`sample_A`, `sample_B`) via `read_depth`; `as_built` | Two strains and a de Bruijn graph |
 | `mock_bubble` | Four-node fixture, k=3 | `sample` (`sample_1`, `sample_2`); genome ids are labels, not colours; `as_built` | Shared MetaMetro bubble fixture |
 | `mock_chain` | Six nodes that compact to three unitigs, k=3 | `sample`; genome labels; `as_built` | Compaction fixture |
 | `synthetic_reads_2` | Two short genomes, in-process reads, k=8, seed 1 | `sample` via `read_depth`; `as_built` | De Bruijn graph scored for assembly and profiling |
 
-`composition_kmeans` also runs on these graphs, because each has at least two sequenced nodes.
+`composition_kmeans` also runs on these graphs, because each has at least two sequenced nodes. On the bubble benches `decaying` therefore leaks `composition`, not gold taxon. On `mock_bubble`, `mock_chain`, `bubble_reads_2`, and `synthetic_reads_2` it leaks `sample`.
 
 ## Pinned communities
 
