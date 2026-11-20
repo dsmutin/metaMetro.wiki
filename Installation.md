@@ -44,6 +44,8 @@ The suite collects every mandatory test (the README gives the current number; `p
 
 `recipe/meta.yaml` builds a `noarch: python` package. Its version is read from `VERSION`, and its runtime dependencies are python, numpy, and pyyaml, because importing `metametro` imports NumPy and PyYAML. Torch and PyG are imported inside functions and are not runtime dependencies of the package.
 
+The package has no checkout around it, so `metametro benchbuild` has no default `data/bench` there and needs `--outdir`. Benchmarks that run scripts from the repository (`scripts/`, `examples/`) or read `data/raw/` need a checkout.
+
 ## External tools
 
 These are not installed by either environment. The T-phage baseline calls them by path:
