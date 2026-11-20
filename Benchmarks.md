@@ -13,6 +13,8 @@ metametro benchbuild bubble_strain_2 --colouring as_built
 
 A build writes `cfa/`, `cdbg/`, and `cgt/`, plus `ground_truth/` for evaluation labels. Those labels are not a model input. A column or colour namespace that carries `truth_taxon_id`, `expected_action`, `genome_abundance`, or a `truth` namespace is rejected.
 
+The CGT also has a feature layer in `node_features.npy`, separate from colours. On each of the nine in-process benchmarks it has 137 columns: 136 `kmer:k4:<kmer>` columns (L2-normalised canonical 4-mer counts of the unitig, written when every unitig has a sequence) and `coverage` (the mean CFA node coverage of the unitig, written when the CFA has a `coverage` column). `manifest.yaml` records `features.kmer_k`. The layer adds no colour namespace and does not change `identity.sha256`. `load_bench_cgt(outdir)` rebuilds it; `load_bench_cgt(outdir, features=False)` gives an empty feature matrix.
+
 `metametro benchbuild NAME` for a community or external benchmark downloads and assembles when the required programs are on `PATH`. `--contract-only` writes the pin and the lognormal abundance table and does not invent a graph.
 
 Strong100, the samovar10 bundles, and the prebuilt ONT and Illumina CSR dumps are not in this registry.
