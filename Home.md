@@ -57,4 +57,4 @@ These pages summarise the documents in the repository. When the two disagree, th
 [docs/contracts.md](https://github.com/dsmutin/MetaMetro/blob/main/docs/contracts.md),
 [docs/implementation.md](https://github.com/dsmutin/MetaMetro/blob/main/docs/implementation.md).
 
-Cite the tools you actually ran. Entries for MEGAHIT, InSilicoSeq, and PyTorch Geometric are in [cite/tools.bib](https://github.com/dsmutin/MetaMetro/blob/main/cite/tools.bib).
+Cite the tools you actually ran. Entries for MEGAHIT, InSilicoSeq, AMBER, PyTorch Geometric, Kraken2, Kaiju, and minimap2 are in [cite/tools.bib](https://github.com/dsmutin/MetaMetro/blob/main/cite/tools.bib).
