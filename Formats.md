@@ -111,6 +111,27 @@ W_edge  float32  (E, S)       optional, edge_color_weights.npy
 
 `indices[j]`, `edge_features[j]`, `edge_labels[j]`, and `edge_colors[j]` describe the same directed adjacency entry. Node row `i` is dense id `i`. Colour columns follow sorted `color_id`. Features, training labels, colours, and predictions are different objects. Labels are not columns of `X`. Predictions are joined by `dense_id`, `source_id`, and CFA ids and are not written into the CGT arrays. An optional feature registry records each `X` column's name, namespace, source annotation, normalization, and dtype. A directory written without that registry still loads, and loading does not invent one. On-disk arrays are `.npy` files, which is a physical choice and not part of the logical contract.
 
+`dump_cgt` writes and `load_cgt` reads this directory:
+
+```text
+cgt/
+  metadata.yaml             required  feature names, registries, topology: csr
+  indptr.npy                required  CSR row pointer, length N+1
+  indices.npy               required  CSR targets, length E
+  node_features.npy         required  X_node, float32 (N, F_v)
+  edge_features.npy         required  X_edge, float32 (E, F_e)
+  node_colors.npy           required  C_node, uint8 (N, S)
+  edge_colors.npy           required  C_edge, uint8 (E, S)
+  mapping.tsv               required  dense_id, source_id, cfa_node_ids (comma-separated)
+  color_ids.tsv             written   column, color_id: colour column i is color_id
+  node_labels.npy           optional  y_node, int64 (N,)
+  edge_labels.npy           optional  y_edge, int64 (E,)
+  node_color_weights.npy    optional  float32 (N, S), same columns as C_node
+  edge_color_weights.npy    optional  float32 (E, S), same columns as C_edge
+```
+
+A missing required file raises `ContractError`. `dump_cgt` removes a stale weights file when the graph has no weight channel.
+
 `node_annotation` and `edge_annotation` append unitig-level and link-level numeric sidecar columns. An internal-edge layer is not copied into `X_edge`. A per-CFA-node layer is not aggregated into `X_node`; join it with `node_lineage`.
 
 ## Edit proposals
