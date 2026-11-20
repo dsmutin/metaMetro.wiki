@@ -7,7 +7,7 @@ A contract fixes what a stage must accept and what it must hand on. The implemen
 | 1 genome → metagenome | 1.0 | Read simulation | `simulate_metagenome`; external `samovar generate` |
 | 2 metagenome → graph | 1.0 | Graph construction | `dbg_from_sequences`, `contigs_to_dbg`, `contig_overlap_graph`, `fastg_to_cfa`, `gfa_to_cfa` |
 | 3 graph → CFA | 1.0 | Canonical representation | `formats/cfa` loader, dumper, validator |
-| 4 CFA colouring | 1.0 | Sample annotation | `colour_by_reads`, `colour_cfa`, `combine_colors` |
+| 4 CFA colouring | 1.0 | Colour layers on the CFA: `sample`, `composition`, `kraken2`, `kaiju`, `decaying`, and other namespaces | `colour_by_reads`, `colour_cfa`, `paint_namespace`, `colour_by_composition`, `colour_decaying`; from `metametro.contracts` only (not exported from `metametro`): `combine_colors`, `colour_from_kraken2_file`, `colour_from_kaiju_file` |
 | 5 CFA → CDBG | 1.0 | Compaction | `cfa_to_cdbg`, `cdbg_to_cfa` |
 | 6 CDBG → CGT | 1.0 | Tensorisation | `cdbg_to_cgt` |
 | 7 analysis on CGT | 1.0 | Graph learning | `run_ds` |
