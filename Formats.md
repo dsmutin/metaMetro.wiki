@@ -134,6 +134,11 @@ A missing required file raises `ContractError`. `dump_cgt` removes a stale weigh
 
 `node_annotation` and `edge_annotation` append unitig-level and link-level numeric sidecar columns. An internal-edge layer is not copied into `X_edge`. A per-CFA-node layer is not aggregated into `X_node`; join it with `node_lineage`.
 
+
+### External CSR (`cgt_from_csr`)
+
+`metametro.converters.csr_to_cgt.cgt_from_csr` (also exported as `metametro.cgt_from_csr`) constructs a CGT directly from an external CSR adjacency layout (such as VAEGbin) without building a CFA or CDBG first. It performs **no compaction** (each external row keeps its own dense node id) and **never copies colours into `X_node` / `X_edge`**: colour masks (and optional weights) stay in `C_node`/`C_edge` (`W_node`/`W_edge`) strictly separated from features and labels.
+
 ## Edit proposals
 
 An edit proposal is not a fourth graph format. `apply_edit_proposal` returns a new CDBG and does not modify the input. A split is allowed only between CFA members. The new unitig ids record the parent unitig id and are not biological names. A merge is allowed only across one forward link whose overlap matches. `metadata.edit_provenance` is optional, so a directory without it still loads. Schema version stays 1.0.

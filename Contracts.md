@@ -81,6 +81,8 @@ Input is a CDBG plus optional feature and label arrays. Node arrays follow uniti
 
 Construction is one pass over unitigs, links, and feature rows; it does not look up a graph object per assignment.
 
+For models that already start from an external CSR adjacency (VAEGbin layout), `cgt_from_csr` builds a valid CGT directly: there is no compaction step, and colour arrays stay separate from `X_node`/`X_edge` (colours are never copied into `X`).
+
 Breaking: changing dense-id order, CSR meaning, feature order, or dtypes. A different container (Arrow, memmap, torch) is fine if the logical arrays match.
 
 ## 7. Analysis on CGT
