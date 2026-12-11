@@ -16,6 +16,7 @@
 - [Transit graph](Transit-graph)
 - [Benchmarks](Benchmarks)
 - [Testing](Testing)
+- [Examples](Examples)
 
 **Code**
 

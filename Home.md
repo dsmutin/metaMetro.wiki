@@ -39,6 +39,7 @@ genome → read → CFA node → CDBG unitig → CGT dense id → analysis resul
 | [ONT + metaFlye run](ONT-metaFlye-run) | Five phage genomes → Samovar ONT reads → Flye 2.9.6 repeat graph (`7 segments / 2 links → 7 unitigs`). |
 | [Transit graph](Transit-graph) | A CFA built from a GTFS transit feed. Shows that the format is a graph contract, not a DNA-only container. |
 | [Benchmarks](Benchmarks) | `metametro benchbuild`: 23 benchmarks, the colouring registry, and the rule that evaluation targets stay out of the graph. |
+| [Examples](Examples) | All eight `examples/` directories with run commands and requirements, including `roxel` and `graph_states`. |
 | [Testing](Testing) | Mandatory versus optional pytest, what each fixture checks, the two GitHub Actions workflows. |
 
 ### Typical path
