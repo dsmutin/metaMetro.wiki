@@ -79,9 +79,9 @@ A unitig's colour set is the union of its members' sets. The per-node sets stay 
 
 ### `entropy`
 
-`colour_by_entropy` (`metametro.contracts.entropy`, default `k=1`, `n_bins=4`) computes Shannon sequence entropy per node (`sequence_entropy`) and bins it deterministically into contiguous quantiles `bin_0 .. bin_{m-1}` under the `entropy` namespace. Registered strictly before `decaying`; run explicitly with `metametro benchbuild <name> --colouring entropy`.
+`colour_by_entropy` (`metametro.contracts.entropy`, default `k=1`, `n_bins=4`) computes Shannon sequence entropy in bits over `A,C,G,T,N` per node (`sequence_entropy`) and bins it deterministically into contiguous quantiles `bin_0 .. bin_{m-1}` under the `entropy` namespace. Always runs before `decaying` (registry order); run explicitly with `metametro benchbuild <name> --colouring entropy`.
 
 
 ### `edge_average`
 
-`colour_edges_by_averaging` (`metametro.contracts.edge_colouring`) colours edges from incident vertex colour distributions in two modes (`mode="average"` with `threshold=0.5` and no argmax fallback, or `mode="intersection"`), reading only non-gold layers and writing only `target=("edge",)` so vertices, ids, and topology are untouched. Registered after all vertex colourings; run explicitly with `metametro benchbuild <name> --colouring edge_average`.
+`colour_edges_by_averaging` (`metametro.contracts.edge_colouring`) colours edges from incident vertex colour distributions (values formatted `<namespace>:<value>`) in two modes: `mode="average"` (`>= threshold`, default `0.5`, no argmax fallback — note two distinct single-label endpoints each have mass `0.5` and both are kept at `0.5`) or `mode="intersection"`. Configure via `build(..., edge_colouring_mode=..., edge_colouring_threshold=...)` or `metametro benchbuild <name> --colouring edge_average --edge-colouring-mode intersection --edge-colouring-threshold 0.5`. Always runs after all vertex colourings (registry order); reads only non-gold layers and writes only `target=("edge",)`.
