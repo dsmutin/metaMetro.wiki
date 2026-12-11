@@ -70,3 +70,8 @@ A unitig's colour set is the union of its members' sets. The per-node sets stay 
 ### Tuning `composition_kmeans`
 
 `composition_k` (default `4`, must be `>= 1`) and `composition_n_clusters` (default `8`, must be `>= 2`) can be passed to `metametro.bench.build()` or to `metametro benchbuild` via `--composition-k` and `--composition-n-clusters`. Unitigs shorter than `k` receive a zero k-mer vector so clustering stays deterministic and preserves node/edge ids and topology.
+
+
+### `coverage`
+
+`gfa_to_cfa` reads GFA segment `dp` (`coverage_unit: depth`) and `KC` (`coverage_unit: kmer_count`) tags into the node `coverage` column (preserving FASTG coverage as well). `colour_by_coverage` (`metametro.contracts.coverage`) bins numeric node coverage deterministically into quantiles under the `coverage` namespace; run explicitly with `metametro benchbuild <name> --colouring coverage`.
