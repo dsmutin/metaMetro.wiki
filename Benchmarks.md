@@ -82,3 +82,20 @@ Accession tables and a lognormal read draw (seed 42, sigma 1.5) are the contract
 | `spb_ground_transit` | ORGP GTFS zip passed as `--gtfs`. Stops within 60 m that share a name are merged | `transport_type` and `route`; `as_built` | Saint Petersburg ground transit |
 
 Scoring types are assembly (a length summary such as N50), assembly binning (majority-label contig F1, and AMBER sequence F1), and profiling (L1, Bray–Curtis, presence F1). AMBER is [`amber.py`](https://github.com/CAMI-challenge/AMBER) at tag `v2.0.17-beta` (`089ea20e83811e090ab69814e033adc9fc963892`). Set `AMBER_SRC` to that checkout, or put `amber.py` on `PATH`. A scorer reads `ground_truth/` and a prediction table.
+
+
+## Three layers of a benchmark
+
+Every built benchmark separates its data into three layers so evaluation targets never leak into model inputs:
+
+| Layer | What it holds | Written by | Read by |
+| --- | --- | --- | --- |
+| **Features** | Dense numeric node (and optional edge) feature arrays on the CGT (`cgt/node_features.npy`, `node_feature_names`), e.g. k-mer composition from `metametro.bench.features.node_feature_layer` | `materialize()` during `benchbuild` | `load_bench_cgt(outdir)` |
+| **Colours** | Non-gold colour namespaces painted onto CFA/CDBG/CGT (`as_built`, `composition_kmeans`, `coverage_kmeans`, `kraken2`, `kaiju`, `decaying`, etc.) | Registered colourings in `metametro.bench.colourings` during `materialize()` | `load_bench_cfa(outdir, namespaces=...)`, `load_bench_cdbg(outdir, namespaces=...)`, `load_bench_cgt(outdir, namespaces=...)` (and `load_bench_graph` downstream) |
+| **Gold** | Evaluation targets stripped before any colouring runs (`ground_truth/<namespace>_nodes.tsv`, `<namespace>_edges.tsv`, `taxon_values.tsv`, `taxon_membership.tsv`, `bubbles.tsv`, `gold.sha256`); declared per bench in `manifest.yaml` (`gold_namespaces`) | `split_gold()` + `write_gold()` (and phage bubble/membership writers) during `materialize()` | `load_bench_gold(outdir, namespace=...)`, `load_bench_gold_all(outdir)`, `load_bench_gold_cgt(outdir, namespace=...)`, `load_bench_gold_bubbles(outdir)` |
+
+Asking `load_bench_cfa` or `load_bench_cgt` for a gold namespace raises `ContractError`.
+
+## Readiness check
+
+`metametro.bench.check_ready(name, *, gtfs=None, root=None) -> list[str]` returns every missing prerequisite for building `name` with `execute=True` in one call: missing or changed pinned genomes (with the `metametro benchfetch <name>` command), missing external programs on `PATH`, broken pins, missing parent FASTA/reports for child community benchmarks, and `--gtfs` for `spb_ground_transit`. `metametro benchbuild` / `build(..., execute=True)` runs the same check and raises `ContractError` with that list when anything is missing.
