@@ -132,3 +132,8 @@ An edit proposal is not one of the seven contracts and not a graph format. `appl
 Optional metadata, optional features, new annotation namespaces, and new backends that honour the same contract version are additions.
 
 A breaking change moves that contract's schema to `2.0` and ships a conversion. The package `VERSION` moves on its own rules (feature → minor, fix → patch, release → major) and does not substitute for `schema_version`.
+
+
+### Colouring policies (split and merge)
+
+Each colouring namespace has a `ColouringPolicy(value_kind, split, merge_parallel, merge_adjacent)` (`metametro.contracts.colouring.namespace_policy`): categorical/discrete namespaces use `copy` on split and `union` on merge; weighted namespaces (`decaying`, `coverage`) use `proportional` on split, `sum` on parallel merge, and `length_weighted_mean` on adjacent merge. Merge rules are pluggable via `register_merge_strategy` / `apply_merge`.
