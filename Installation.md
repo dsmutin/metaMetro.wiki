@@ -50,9 +50,14 @@ The package has no checkout around it, so `metametro benchbuild` has no default 
 
 These are not installed by either environment. The T-phage baseline calls them by path:
 
-| Tool | Used for |
-| --- | --- |
-| Samovar `generate` (drives InSilicoSeq) | Contract 1 read simulation |
-| MEGAHIT and `megahit_toolkit` | Contract 2 assembly and the intermediate graph |
+| Tool | Used for | Where to get it |
+| --- | --- | --- |
+| Samovar `generate` (drives InSilicoSeq) | Contract 1 read simulation | [ctlab/samovar](https://github.com/ctlab/samovar) (conda / pip) |
+| MEGAHIT and `megahit_toolkit` | Contract 2 assembly and the intermediate graph | `bioconda::megahit` |
+| Kraken2 | Taxonomic k-mer classification (`kraken2` colouring) | `bioconda::kraken2` |
+| Kaiju | Protein-level taxonomic classification (`kaiju` colouring) | `bioconda::kaiju` |
+| minimap2 | Read/contig alignment (reference mapping and ONT/Flye) | `bioconda::minimap2` |
+| NCBI `datasets` | Downloading pinned NCBI reference genomes for community benchmarks | `conda-forge::ncbi-datasets-cli` |
+| AMBER | Metagenomic binning evaluation metrics | `bioconda::cami-amber` / [CAMI-challenge/AMBER](https://github.com/CAMI-challenge/AMBER) |
 
 See [T-phage baseline](T-phage-baseline) for the exact invocation.
