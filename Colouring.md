@@ -80,3 +80,8 @@ A unitig's colour set is the union of its members' sets. The per-node sets stay 
 ### `entropy`
 
 `colour_by_entropy` (`metametro.contracts.entropy`) computes Shannon sequence entropy per node (`sequence_entropy`, default `k=1`) and bins it deterministically into quantiles under the `entropy` namespace. Registered strictly before `decaying`; run explicitly with `metametro benchbuild <name> --colouring entropy`.
+
+
+### `edge_average`
+
+`colour_edges_by_averaging` (`metametro.contracts.edge_colouring`) colours edges from incident vertex colour distributions in two modes (`mode="average"` with `threshold=0.5` and no argmax fallback, or `mode="intersection"`), reading only non-gold layers and writing only `target=("edge",)` so vertices, ids, and topology are untouched. Registered after all vertex colourings; run explicitly with `metametro benchbuild <name> --colouring edge_average`.
