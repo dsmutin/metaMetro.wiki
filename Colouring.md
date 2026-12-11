@@ -75,3 +75,8 @@ A unitig's colour set is the union of its members' sets. The per-node sets stay 
 ### `coverage`
 
 `gfa_to_cfa` reads GFA segment `dp` (`coverage_unit: depth`) and `KC` (`coverage_unit: kmer_count`) tags into the node `coverage` column (preserving FASTG coverage as well). `colour_by_coverage` (`metametro.contracts.coverage`) bins numeric node coverage deterministically into quantiles under the `coverage` namespace; run explicitly with `metametro benchbuild <name> --colouring coverage`.
+
+
+### `entropy`
+
+`colour_by_entropy` (`metametro.contracts.entropy`) computes Shannon sequence entropy per node (`sequence_entropy`, default `k=1`) and bins it deterministically into quantiles under the `entropy` namespace. Registered strictly before `decaying`; run explicitly with `metametro benchbuild <name> --colouring entropy`.
