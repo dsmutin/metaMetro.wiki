@@ -1,6 +1,6 @@
 # Benchmarks
 
-`metametro benchbuild` is the only place a benchmark graph is generated. The registry has 23 benchmarks. The default directory is `data/bench/{name}/{assembler}/{properties}/` and is not committed.
+`metametro benchbuild` is the canonical entry point for building registered benchmark graphs (the standalone `scripts/phage_baseline.py` driver is also called by the phage benchmarks). The registry has 23 benchmarks. The default directory is `data/bench/{name}/{assembler}/{properties}/` and is not committed.
 
 ```bash
 metametro benchbuild --list
@@ -9,7 +9,7 @@ metametro benchbuild --all
 metametro benchbuild bubble_strain_2 --colouring as_built
 ```
 
-`--all` builds every in-process graph and writes a contract for every community and external benchmark. It does not download genomes or call R. `--all --execute` also downloads and assembles those. A single benchmark is different: `metametro benchbuild <name>` downloads and assembles by default, and `--contract-only` writes only the contract. `--execute` has an effect only together with `--all`. `spb_ground_transit` still needs `--gtfs`. A directory that already has `manifest.yaml` and `identity.sha256` is left unchanged.
+`--all` builds every in-process graph and writes a contract for every community and external benchmark. It does not download genomes or call R. `--all --execute` also downloads and assembles those. A single benchmark is different: `metametro benchbuild <name>` downloads and assembles by default, and `--contract-only` writes only the contract. `--execute` has an effect only together with `--all`. `spb_ground_transit` still needs `--gtfs`. With `--all`, a directory that already has `manifest.yaml` and `identity.sha256` is left unchanged (after verifying `gold.sha256`); a single-benchmark `metametro benchbuild <name>` refuses a non-empty output directory.
 
 A build writes `cfa/`, `cdbg/`, and `cgt/`, plus `ground_truth/` for evaluation labels. Those labels are not a model input. A column or colour namespace that carries `truth_taxon_id`, `expected_action`, `genome_abundance`, a `truth` namespace, or the gold `taxon` namespace is rejected. On the five hand-built bubble benches the gold taxon labels are written to `ground_truth/taxon_nodes.tsv` and `ground_truth/taxon_edges.tsv`. Evaluation reads them with `load_bench_gold` or `load_bench_gold_cgt`. Asking `load_bench_cfa`, `load_bench_cdbg`, or `load_bench_cgt` for `namespaces=["taxon"]` raises `ContractError`.
 
