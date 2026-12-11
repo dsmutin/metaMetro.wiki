@@ -74,12 +74,12 @@ A unitig's colour set is the union of its members' sets. The per-node sets stay 
 
 ### `coverage`
 
-`gfa_to_cfa` reads GFA segment `dp` (`coverage_unit: depth`) and `KC` (`coverage_unit: kmer_count`) tags into the node `coverage` column (preserving FASTG coverage as well). `colour_by_coverage` (`metametro.contracts.coverage`) bins numeric node coverage deterministically into quantiles under the `coverage` namespace; run explicitly with `metametro benchbuild <name> --colouring coverage`.
+`gfa_to_cfa` reads GFA segment `dp` (`coverage_unit: depth`, takes precedence if both tags are present) and `KC` (`coverage_unit: kmer_count`) tags into the node `coverage` column (missing segments default to `0` when some carry coverage; mixing `dp`-only and `KC`-only segments raises `ContractError`). `colour_by_coverage` (`metametro.contracts.coverage`, default `n_bins=4`) bins numeric node coverage deterministically into contiguous quantiles `bin_0 .. bin_{m-1}` under the `coverage` namespace; run explicitly with `metametro benchbuild <name> --colouring coverage`.
 
 
 ### `entropy`
 
-`colour_by_entropy` (`metametro.contracts.entropy`) computes Shannon sequence entropy per node (`sequence_entropy`, default `k=1`) and bins it deterministically into quantiles under the `entropy` namespace. Registered strictly before `decaying`; run explicitly with `metametro benchbuild <name> --colouring entropy`.
+`colour_by_entropy` (`metametro.contracts.entropy`, default `k=1`, `n_bins=4`) computes Shannon sequence entropy per node (`sequence_entropy`) and bins it deterministically into contiguous quantiles `bin_0 .. bin_{m-1}` under the `entropy` namespace. Registered strictly before `decaying`; run explicitly with `metametro benchbuild <name> --colouring entropy`.
 
 
 ### `edge_average`

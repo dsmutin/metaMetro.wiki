@@ -63,6 +63,10 @@ Colouring is an operation on a CFA, not a new graph type. Node ids, edge ids, se
 
 Breaking: changing colour-set semantics, or a colouring pass that edits topology.
 
+### Colouring policies (split and merge)
+
+Each colouring namespace has a `ColouringPolicy(value_kind, split, merge_parallel, merge_adjacent)` (`metametro.contracts.colouring.namespace_policy`): categorical (`taxon`, `sample`, `kraken2`, `kaiju`, `decaying`, `accession`, `edge_average`) and discrete (`composition`, `coverage`, `entropy`) namespaces use `copy` on split and `union` on merge; `WEIGHTED_POLICY` (continuous numeric layers) uses `proportional` on split, `sum` on parallel merge, and `length_weighted_mean` on adjacent merge. Merge rules are pluggable via `register_merge_strategy` / `apply_merge` (built-in strategies cannot be overwritten or removed).
+
 ## 5. CFA → CDBG
 
 Input is CFA sequences, topology, and colours when they exist; an uncoloured CFA may give an uncoloured CDBG. `graph_type` may be `de_bruijn`, `repeat`, `lca`, or any other declared type. Output is a ToCUMG stored as CDBG: unitigs, links, colours, and the `cfa_node_id → unitig_id` mapping with path order. Compaction does not change `graph_type` and does not add `k` unless the CFA already had it. The rule and the chain case (6 nodes, 7 edges, 3 unitigs, 4 links) are in [Formats](Formats).
@@ -133,7 +137,3 @@ Optional metadata, optional features, new annotation namespaces, and new backend
 
 A breaking change moves that contract's schema to `2.0` and ships a conversion. The package `VERSION` moves on its own rules (feature → minor, fix → patch, release → major) and does not substitute for `schema_version`.
 
-
-### Colouring policies (split and merge)
-
-Each colouring namespace has a `ColouringPolicy(value_kind, split, merge_parallel, merge_adjacent)` (`metametro.contracts.colouring.namespace_policy`): categorical/discrete namespaces use `copy` on split and `union` on merge; weighted namespaces (`decaying`, `coverage`) use `proportional` on split, `sum` on parallel merge, and `length_weighted_mean` on adjacent merge. Merge rules are pluggable via `register_merge_strategy` / `apply_merge`.
