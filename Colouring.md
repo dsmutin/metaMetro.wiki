@@ -65,3 +65,8 @@ New colouring methods belong in MetaMetro and a pull request. Do not mock a colo
 ## What compaction does with colours
 
 A unitig's colour set is the union of its members' sets. The per-node sets stay on `mapping.tsv`, so a downstream consumer can recover which member contributed which colour instead of trusting the union.
+
+
+### Tuning `composition_kmeans`
+
+`composition_k` (default `4`, must be `>= 1`) and `composition_n_clusters` (default `8`, must be `>= 2`) can be passed to `metametro.bench.build()` or to `metametro benchbuild` via `--composition-k` and `--composition-n-clusters`. Unitigs shorter than `k` receive a zero k-mer vector so clustering stays deterministic and preserves node/edge ids and topology.
