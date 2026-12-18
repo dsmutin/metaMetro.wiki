@@ -131,6 +131,10 @@ Breaking: a filter that changes topology, feature columns, or which CSR slot a c
 
 An edit proposal is not one of the seven contracts and not a graph format. `apply_edit_proposal` returns a new CDBG when the proposal is valid. The input is not modified. New unitig ids record their parent unitig ids and are not biological names. Schema 1.0 stays 1.0 because `edit_provenance` is optional metadata.
 
+## End-to-end CLI (`metametro` / `run_pipeline`)
+
+`metametro` without a subcommand (and `metametro.baseline.run_pipeline`) runs Contracts 1–7 end-to-end on `--input` (a FASTA genome directory, reads directory, or FASTQ file) or the default two-genome mock, returning JSON with `status` (`"ok"`), `ok` (`true`), `input_path`, `contracts` (`CONTRACTS`), `stages` (`reads`, `cfa_nodes`, `cfa_edges`, `cfa_colors`, `cdbg_unitigs`, `cdbg_links`, `cgt_nodes`, `cgt_edges`, `ds_predictions`), and `ds_backend` (`"numpy"`).
+
 ## Breaking-change rule
 
 Optional metadata, optional features, new annotation namespaces, and new backends that honour the same contract version are additions.

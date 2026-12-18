@@ -99,3 +99,7 @@ Asking `load_bench_cfa` or `load_bench_cgt` for a gold namespace raises `Contrac
 ## Readiness check
 
 `metametro.bench.check_ready(name, *, gtfs=None, root=None) -> list[str]` returns missing prerequisites (tools, pinned genomes, GTFS, parent/classifier-DB FASTA) for building `name` with `execute=True` in one call: missing or changed pinned genomes (with the `metametro benchfetch <name>` command), missing external programs on `PATH`, broken pins, missing parent FASTA/reports for child community benchmarks, and `--gtfs` for `spb_ground_transit`. `metametro benchbuild` / `build(..., execute=True)` runs the same check and raises `ContractError` with that list when anything is missing.
+
+## Genome-binning scoring (`metametro benchscore`)
+
+`metametro benchscore <bench_dir> --output <out_dir> [--bins <tsv> | --namespace composition] [--label metametro]` builds CAMI gold (`gold_standard_genome.tsv`) from `ground_truth/read_to_genome.tsv` + `reads/reads.fastq` and predicted bins (`bins.tsv`) from either `--bins` or a CDBG colour namespace, runs `amber.py` (via `AMBER_SRC` or `PATH`), and writes `contig_f1`, `amber_f1`, `amber_ap`, and `amber_ar` to `<out_dir>/metrics.tsv`.
