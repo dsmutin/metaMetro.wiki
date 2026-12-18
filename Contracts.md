@@ -65,7 +65,7 @@ Breaking: changing colour-set semantics, or a colouring pass that edits topology
 
 ### Colouring policies (split and merge)
 
-Each colouring namespace has a `ColouringPolicy(value_kind, split, merge_parallel, merge_adjacent)` (`metametro.contracts.colouring.namespace_policy`): categorical (`taxon`, `sample`, `kraken2`, `kaiju`, `decaying`, `accession`, `edge_average`) and discrete (`composition`, `coverage`, `entropy`) namespaces use `copy` on split and `union` on merge; `WEIGHTED_POLICY` (continuous numeric layers) uses `proportional` on split, `sum` on parallel merge, and `length_weighted_mean` on adjacent merge. Merge rules are pluggable via `register_merge_strategy` / `apply_merge` (built-in strategies cannot be overwritten or removed).
+Each colouring namespace has a `ColouringPolicy(value_kind, split, merge_parallel, merge_adjacent)` (`metametro.contracts.colouring.namespace_policy`): categorical (`taxon`, `sample`, `kraken2`, `kaiju`, `decaying`, `accession`, `edge_average`, `edge_decaying`) and discrete (`composition`, `coverage`, `entropy`) namespaces use `copy` on split and `union` on merge; `WEIGHTED_POLICY` (continuous numeric layers) uses `proportional` on split, `sum` on parallel merge, and `length_weighted_mean` on adjacent merge. Merge rules are pluggable via `register_merge_strategy` / `apply_merge` (built-in strategies cannot be overwritten or removed).
 
 ## 5. CFA → CDBG
 
