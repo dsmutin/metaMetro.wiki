@@ -21,7 +21,9 @@ cfa/
 ├── nodes.tsv        # required
 ├── edges.tsv        # required
 ├── colors.tsv       # optional
-└── labels.tsv       # optional
+├── labels.tsv       # optional
+├── colouring_classes.tsv  # optional
+└── color_relations.tsv    # optional
 ```
 
 `metadata.yaml` requires `schema_version`, `graph_id`, and `graph_type`. A `de_bruijn` graph also requires an integer `k > 0`.
@@ -56,6 +58,8 @@ Rules the validator enforces:
 
 `colors.tsv` holds `color_id`, `namespace`, `value` (`name` is accepted for `value`). `labels.tsv` holds `label_id`, `namespace`, `value`. Taxonomy, functional annotation, and sample membership live in different namespaces. A sample colour is not a taxonomic label. On a built bench, gold `taxon` is not in `colors.tsv`; it is in `ground_truth/` and is read with `load_bench_gold`.
 
+Optional `colouring_classes.tsv` (`namespace`, `colouring_class`) declares the class of a colour namespace: `single` (at most one colour of the namespace per node or edge), `unrelated_set` (any number of unrelated colours), `graph_linked` (colours related by parent/child rows in optional `color_relations.tsv`, with columns `namespace`, `child_color_id`, `parent_color_id`), or `dictionary` (values are `key=value`, at most one value per key per node or edge). A namespace without a declaration is not checked. Both files are kept by CFA ↔ CDBG conversion and by colouring; CGT does not carry them.
+
 ## CDBG
 
 CDBG is the stored form of a ToCUMG (totally coloured universal metagenomic graph). It stores compacted topology, unitig sequences, sample colours, the mapping back to CFA, and an optional columnar annotation sidecar. Compaction keeps `graph_type` (`de_bruijn`, `repeat`, `lca`, or any other declared type) and stores `k` only when the source graph declared it. The sidecar is not a dense feature matrix and it is not the CGT. Unitig ids are not stable biological identifiers.
@@ -69,6 +73,8 @@ cdbg/
 ├── mapping.tsv
 ├── colors.tsv       # optional, copied from CFA
 ├── labels.tsv       # optional dictionary only
+├── colouring_classes.tsv  # optional
+├── color_relations.tsv    # optional
 └── annotations/     # optional; omitted when the graph has no layers
 ```
 
