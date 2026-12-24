@@ -15,6 +15,10 @@ A colour is a set of integer ids defined in `colors.tsv`. Nodes and edges are co
 | `kaiju` | `kaiju` | yes | contig taxids from Kaiju |
 | `decaying` | `decaying` | yes | neighbour leakage of the first of `sample`, `kraken2`, `kaiju`, `composition` on the graph (decay 0.5 × 4 hops). `taxon` is never a source |
 | `read_accession` | `accession` | no | ISS read-id prefix. Simulated accessions leak truth |
+| `coverage` | `coverage` | no | contiguous quantile bins of numeric node `coverage` (from FASTG or GFA `dp`/`KC` tags) |
+| `entropy` | `entropy` | no | contiguous quantile bins of node sequence Shannon entropy |
+| `edge_average` | `edge_average` | no | edge colours from incident non-gold vertex colour distributions (`average` or `intersection` mode) |
+| `edge_decaying` | `edge_decaying` | no | edge colours from non-gold vertex distributions leaked through `decaying_distributions` (`average` or `intersection` mode) |
 
 Kraken2 and Kaiju colours are classifier evidence, not simulation taxon ids. On a half community the classifier library is the **parent** pin's full `db` set. The metagenome and graph stay half.
 
