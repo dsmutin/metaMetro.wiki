@@ -73,7 +73,7 @@ Input is CFA sequences, topology, and colours when they exist; an uncoloured CFA
 
 Preserved: nucleotide content under the overlap rule, connectivity as either an internal edge or a link, colours (per node on the mapping, union on the unitig), and provenance through CFA ids. Changed: node count, unitig ids, and how topology is encoded.
 
-Compaction does not copy CFA feature columns and does not aggregate them. After compaction, `transfer_annotations` may store selected columns on the optional sidecar. `aggregate_annotations` writes a unitig-level row only for an explicit policy. A missing value raises `ContractError` and is not imputed. Optional annotation files do not change schema 1.0 or this contract version.
+Since #1359, `cfa_to_cdbg` carries declared numeric CFA columns into the sidecar under namespace `cfa`, without aggregation, and `cdbg_to_cfa` writes them back. After compaction, `transfer_annotations` may store selected columns on the optional sidecar. `aggregate_annotations` writes a unitig-level row only for an explicit policy. A missing value raises `ContractError` and is not imputed. Optional annotation files do not change schema 1.0 or this contract version.
 
 Breaking: dropping the mapping, sequences, or colours, or changing the compaction rule without a schema bump.
 
