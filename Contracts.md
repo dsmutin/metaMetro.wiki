@@ -25,11 +25,11 @@ Input is a directory of nucleotide FASTA files; the record id is `genome_id` and
 
 ```text
 reads.fastq
-metadata.tsv          # read_id, sample_id, genome_id, ambiguous
+metadata.tsv          # read_id, sample_id, library_id, technology, genome_id, ambiguous
 ground_truth/read_to_genome.tsv
 ```
 
-`ambiguous=yes` is required when a read cannot be tied to one genome. The in-process mock slices each read from a single genome, so it never emits an ambiguous read. The external baseline is `samovar generate`, which writes a config and `.generate/generate.sh`; reads appear only after that script runs, because the Snakemake job inside it is what calls InSilicoSeq.
+`sample_id` identifies the biological sample; `library_id` and `technology` distinguish sequencing libraries from the same sample (e.g. hybrid ONT + Illumina benches, #1361), and `load_read_metadata` remains backwards compatible with legacy 4-column `metadata.tsv` files. `ambiguous=yes` is required when a read cannot be tied to one genome. The in-process mock slices each read from a single genome, so it never emits an ambiguous read. The external baseline is `samovar generate`, which writes a config and `.generate/generate.sh`; reads appear only after that script runs, because the Snakemake job inside it is what calls InSilicoSeq.
 
 Breaking: dropping `genome_id`, or ground truth that cannot be recovered. Extra metadata columns are not breaking.
 
