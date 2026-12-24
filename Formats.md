@@ -23,7 +23,8 @@ cfa/
 ├── colors.tsv       # optional
 ├── labels.tsv       # optional
 ├── colouring_classes.tsv  # optional
-└── color_relations.tsv    # optional
+├── color_relations.tsv    # optional
+└── color_weights.tsv      # optional
 ```
 
 `metadata.yaml` requires `schema_version`, `graph_id`, and `graph_type`. A `de_bruijn` graph also requires an integer `k > 0`.
@@ -60,6 +61,8 @@ Rules the validator enforces:
 
 Optional `colouring_classes.tsv` (`namespace`, `colouring_class`) declares the class of a colour namespace: `single` (at most one colour of the namespace per node or edge), `unrelated_set` (any number of unrelated colours), `graph_linked` (colours related by parent/child rows in optional `color_relations.tsv`, with columns `namespace`, `child_color_id`, `parent_color_id`), or `dictionary` (values are `key=value`, at most one value per key per node or edge). A namespace without a declaration is not checked. Both files are kept by CFA ↔ CDBG conversion and by colouring; CGT does not carry them.
 
+Optional `color_weights.tsv` (`target_type`, `target_id`, `color_id`, `weight`) stores how strongly a colour applies to a node or edge, a number in [0, 1]. In a CDBG the targets are CFA node ids from `mapping.tsv` and CFA edge ids. A weighted Kraken2 colouring writes each taxid's share of the hitlist k-mers. The weights are kept by CFA ↔ CDBG conversion and written to `node_color_weights.npy` and `edge_color_weights.npy` in CGT.
+
 ## CDBG
 
 CDBG is the stored form of a ToCUMG (totally coloured universal metagenomic graph). It stores compacted topology, unitig sequences, sample colours, the mapping back to CFA, and an optional columnar annotation sidecar. Compaction keeps `graph_type` (`de_bruijn`, `repeat`, `lca`, or any other declared type) and stores `k` only when the source graph declared it. The sidecar is not a dense feature matrix and it is not the CGT. Unitig ids are not stable biological identifiers.
@@ -75,6 +78,7 @@ cdbg/
 ├── labels.tsv       # optional dictionary only
 ├── colouring_classes.tsv  # optional
 ├── color_relations.tsv    # optional
+├── color_weights.tsv      # optional
 └── annotations/     # optional; omitted when the graph has no layers
 ```
 
