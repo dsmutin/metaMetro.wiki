@@ -8,6 +8,8 @@ Three formats, one identity chain. Schema version for all of them is `1.0`; a fi
 | CDBG | ToCUMG: totally coloured universal metagenomic graph | Partly | Indirectly | Limited |
 | CGT | Computation and ML layout | No | Yes | Yes |
 
+**Downstream output format (#1360):** MetaMetro hands downstream tools a bench directory (`manifest.yaml`, `cfa/`, `cdbg/`, `cgt/`, `ground_truth/`). **CDBG (ToCUMG)** is the primary graph output for topology, sequences, and edits (BubbleBlower, metaMalevich, ParaGVAE); **CGT** is the primary numeric output for ML/GNN models (ParaGVAE, BubbleBlower ML criteria); **CFA** stays alongside them as the semantic source of truth. Solvers read only non-gold colour namespaces (via `load_bench_cdbg(..., namespaces=...)` or `load_bench_cgt(...)`, including optional weights, classes, and relations); namespaces listed in `manifest.yaml` → `gold_namespaces` live in `ground_truth/` for scoring only.
+
 Optional columns and optional metadata keys may be added at any time. Changing the meaning of an identifier, a sequence, an edge, a colour, feature order, a dtype, topology, or a required field is breaking and needs `schema_version: "2.0"` with a migration.
 
 ## CFA
