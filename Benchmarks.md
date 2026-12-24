@@ -103,3 +103,7 @@ Asking `load_bench_cfa` or `load_bench_cgt` for a gold namespace raises `Contrac
 ## Genome-binning scoring (`metametro benchscore`)
 
 `metametro benchscore <bench_dir> --output <out_dir> [--bins <tsv> | --namespace composition] [--label metametro]` builds CAMI gold (`gold_standard_genome.tsv`) from `ground_truth/read_to_genome.tsv` + `reads/reads.fastq` and predicted bins (`bins.tsv`) from either `--bins` or a CDBG colour namespace, runs `amber.py` (via `AMBER_SRC` or `PATH`), and writes `contig_f1`, `amber_f1`, `amber_ap`, and `amber_ar` to `<out_dir>/metrics.tsv`.
+
+## Read-binning scoring
+
+Taxonomic read-binning evaluation (#1362) is implemented in `metametro.bench.scoring.read_binning` (`score_read_binning`, `score_kraken2_output`, `ReadBinningScore`) under the Kraken 2 contract: `correct` (TP), `incorrect` (FP), `unclassified` (FN), `vague_ancestor` (VP), `sensitivity = TP / total`, `ppv = TP / (TP + FP)`, `f1`, and `coverage`, with `/1` and `/2` mates counted as one fragment and `ambiguous=yes` rows skipped.
