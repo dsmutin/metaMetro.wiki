@@ -13,7 +13,8 @@ A colour is a set of integer ids defined in `colors.tsv`. Nodes and edges are co
 | `composition_kmeans` | `composition` | yes | k-means of the CGT node features (canonical k-mers and coverage; k=4, 8 clusters, seed 0). The `composition` columns of `node_colors` equal `kmeans_onehot(node_features, 8, 0)`, the same matrix ParaGVAE used as a fallback |
 | `kraken2` | `kraken2` | yes | contig taxids from Kraken2 |
 | `kaiju` | `kaiju` | yes | contig taxids from Kaiju |
-| `decaying` | `decaying` | yes | neighbour leakage of the first of `sample`, `kraken2`, `kaiju`, `composition` on the graph (decay 0.5 × 4 hops). `taxon` is never a source |
+| `metax` | `metax` | yes | contig taxids (and optional shares via `colour_from_metax_file_weighted`) from Metax |
+| `decaying` | `decaying` | yes | neighbour leakage of the first of `sample`, `kraken2`, `kaiju`, `metax`, `composition` on the graph (decay 0.5 × 4 hops). `taxon` is never a source |
 | `read_accession` | `accession` | no | ISS read-id prefix. Simulated accessions leak truth |
 | `coverage` | `coverage` | no | contiguous quantile bins of numeric node `coverage` (from FASTG or GFA `dp`/`KC` tags) |
 | `entropy` | `entropy` | no | contiguous quantile bins of node sequence Shannon entropy |

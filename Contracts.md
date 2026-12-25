@@ -7,7 +7,7 @@ A contract fixes what a stage must accept and what it must hand on. The implemen
 | 1 genome → metagenome | 1.0 | Read simulation | `simulate_metagenome`; external `samovar generate` |
 | 2 metagenome → graph | 1.0 | Graph construction | `dbg_from_sequences`, `contigs_to_dbg`, `contig_overlap_graph`, `fastg_to_cfa`, `gfa_to_cfa` |
 | 3 graph → CFA | 1.0 | Canonical representation | `formats/cfa` loader, dumper, validator |
-| 4 CFA colouring | 1.0 | Colour layers on the CFA: `sample`, `composition`, `kraken2`, `kaiju`, `decaying`, and other namespaces | `colour_by_reads`, `colour_cfa`, `paint_namespace`, `colour_by_composition`, `colour_decaying`; from `metametro.contracts` only (not exported from `metametro`): `combine_colors`, `colour_from_kraken2_file`, `colour_from_kaiju_file` |
+| 4 CFA colouring | 1.0 | Colour layers on the CFA: `sample`, `composition`, `kraken2`, `kaiju`, `metax`, `decaying`, and other namespaces | `colour_by_reads`, `colour_cfa`, `paint_namespace`, `colour_by_composition`, `colour_decaying`; from `metametro.contracts` only (not exported from `metametro`): `combine_colors`, `colour_from_kraken2_file`, `colour_from_kaiju_file`, `colour_from_metax_file`, `colour_from_metax_file_weighted` |
 | 5 CFA → CDBG | 1.0 | Compaction | `cfa_to_cdbg`, `cdbg_to_cfa` |
 | 6 CDBG → CGT | 1.0 | Tensorisation | `cdbg_to_cgt` |
 | 7 analysis on CGT | 1.0 | Graph learning | `run_ds` |
@@ -65,7 +65,7 @@ Breaking: changing colour-set semantics, or a colouring pass that edits topology
 
 ### Colouring policies (split and merge)
 
-Each colouring namespace has a `ColouringPolicy(value_kind, split, merge_parallel, merge_adjacent)` (`metametro.contracts.colouring.namespace_policy`): categorical (`taxon`, `sample`, `kraken2`, `kaiju`, `decaying`, `accession`, `edge_average`, `edge_decaying`) and discrete (`composition`, `coverage`, `entropy`) namespaces use `copy` on split and `union` on merge; `WEIGHTED_POLICY` (continuous numeric layers) uses `proportional` on split, `sum` on parallel merge, and `length_weighted_mean` on adjacent merge. Merge rules are pluggable via `register_merge_strategy` / `apply_merge` (built-in strategies cannot be overwritten or removed).
+Each colouring namespace has a `ColouringPolicy(value_kind, split, merge_parallel, merge_adjacent)` (`metametro.contracts.colouring.namespace_policy`): categorical (`taxon`, `sample`, `kraken2`, `kaiju`, `metax`, `decaying`, `accession`, `edge_average`, `edge_decaying`) and discrete (`composition`, `coverage`, `entropy`) namespaces use `copy` on split and `union` on merge; `WEIGHTED_POLICY` (continuous numeric layers) uses `proportional` on split, `sum` on parallel merge, and `length_weighted_mean` on adjacent merge. Merge rules are pluggable via `register_merge_strategy` / `apply_merge` (built-in strategies cannot be overwritten or removed).
 
 ## 5. CFA → CDBG
 

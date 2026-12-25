@@ -56,6 +56,7 @@ These are not installed by either environment. Different benchmarks, classifiers
 | MEGAHIT and `megahit_toolkit` | Contract 2 assembly and the intermediate graph | `bioconda::megahit` |
 | Kraken2 | Taxonomic k-mer classification (`kraken2` colouring) | `bioconda::kraken2` |
 | Kaiju | Protein-level taxonomic classification (`kaiju` colouring) | `bioconda::kaiju` |
+| Metax | Coverage-based cross-domain taxonomic classification (`metax` colouring) | [hzi-bifo/Metax](https://github.com/hzi-bifo/Metax) release binary (`metax`) |
 | minimap2 | Read/contig alignment for reference mapping (Flye uses its bundled minimap2) | `bioconda::minimap2` |
 | NCBI `datasets` | Downloading pinned NCBI reference genomes for community benchmarks | `conda-forge::ncbi-datasets-cli` |
 | AMBER | Metagenomic binning evaluation metrics (pinned `v2.0.17-beta` via `AMBER_SRC`) | `bioconda::cami-amber` / [CAMI-challenge/AMBER](https://github.com/CAMI-challenge/AMBER) |
